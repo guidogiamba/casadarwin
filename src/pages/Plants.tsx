@@ -1,4 +1,4 @@
-import { Button, Heading, HStack, Image, Input, Separator, Stack, Text } from "@chakra-ui/react";
+import { Button, Circle, Heading, HStack, Image, Input, Separator, Stack, Text } from "@chakra-ui/react";
 import { type FormEvent, useState } from "react";
 import { BottomSheet } from "../components/BottomSheet";
 import { PhotoPicker } from "../components/PhotoPicker";
@@ -41,6 +41,10 @@ export function Plants({ statuses, waterings, members, today, write, invoke, onW
   const [frequency, setFrequency] = useState("");
   const [photo, setPhoto] = useState<string | null>(null);
   const [place, setPlace] = useState("indoor");
+  // El filtro queda guardado en cada teléfono.
+  const [filter, setFilter] = useState(() => localStorage.getItem("plantPlace") ?? "all");
+  const inPlace = (s: PlantStatus, value: string) => value === "all" || s.plant.outdoor === (value === "outdoor");
+  const shown = statuses.filter((s) => inPlace(s, filter));
   const selected = statuses.find((s) => s.plant.id === selectedId);
 
   const memberName = (id: string | null) => members.find((m) => m.user_id === id)?.display_name;
@@ -156,18 +160,40 @@ export function Plants({ statuses, waterings, members, today, write, invoke, onW
       <Separator />
       {statuses.length > 0 && (
         <>
-          <WeekCalendar days={weekSchedule(statuses, today)} />
+          <HStack>
+            {[{ value: "all", label: "Todas" }, { value: "outdoor", label: "Exterior" }, { value: "indoor", label: "Interior" }].map(({ value, label }) => (
+              <Button
+                key={value}
+                flex="1"
+                size="sm"
+                px="1"
+                gap="1.5"
+                variant={filter === value ? "solid" : "outline"}
+                aria-pressed={filter === value}
+                onClick={() => {
+                  setFilter(value);
+                  localStorage.setItem("plantPlace", value);
+                }}
+              >
+                {label}
+                <Circle as="span" size="5" bg={filter === value ? "bg" : "sofa.100"} color="sofa.800" fontSize="2xs" fontVariantNumeric="tabular-nums">
+                  {statuses.filter((s) => inPlace(s, value)).length}
+                </Circle>
+              </Button>
+            ))}
+          </HStack>
+          <WeekCalendar days={weekSchedule(shown, today)} />
           <Separator />
         </>
       )}
       {searching && <Text color="fg.muted">Buscando consejos…</Text>}
       {notice && <Text color="fg.muted">{notice}</Text>}
       {places.map(({ value, title, tint }) => {
-        const group = statuses.filter((s) => s.plant.outdoor === (value === "outdoor"));
+        const group = shown.filter((s) => inPlace(s, value));
         return (
           group.length > 0 && (
             <Stack key={value} gap="0" pb="3">
-              <SectionTitle tint={tint}>{`${title} (${group.length})`}</SectionTitle>
+              <SectionTitle tint={tint}>{title}</SectionTitle>
               {group.map((status) => (
                 <PlantRow
                   key={status.plant.id}
