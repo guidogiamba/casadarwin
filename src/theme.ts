@@ -29,6 +29,10 @@ export const system = createSystem(defaultConfig, {
   },
   theme: {
     tokens: {
+      fonts: {
+        heading: { value: "'Inter Variable', system-ui, sans-serif" },
+        body: { value: "'Inter Variable', system-ui, sans-serif" },
+      },
       colors: {
         // sofa.500 = sillón, sofa.700 = sillón oscuro
         sofa: scale(["#F4F6EE", "#E6E9DA", "#D0D6BC", "#B4BD99", "#989F7B", "#7C8560", "#656E4B", "#4F5A3C", "#3E4730", "#2F3625", "#1D2217"]),
