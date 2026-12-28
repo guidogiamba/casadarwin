@@ -1,4 +1,4 @@
-import { Box, Button, Checkbox, Heading, HStack, IconButton, Input, Menu, Portal, Separator, Stack, Text } from "@chakra-ui/react";
+import { Box, Button, Checkbox, Heading, HStack, IconButton, Input, Menu, Portal, Separator, Stack, Switch, Text } from "@chakra-ui/react";
 import { type FormEvent, useState } from "react";
 import { LuEllipsisVertical, LuX } from "react-icons/lu";
 import { floatUp, pop, strikeAndFold } from "../lib/animations";
@@ -67,7 +67,8 @@ export function Shopping({ items, staples, recipes, members, run }: Props) {
       const save = () => run(table().update({ bought }).eq("id", item.id));
       if (!bought) return save();
       setStriking((ids) => [...ids, item.id]);
-      const fold = await strikeAndFold(document.getElementById(`item-${item.id}`));
+      // Si los tachados se ven, la fila se queda; si no, se pliega.
+      const fold = await strikeAndFold(document.getElementById(`item-${item.id}`), !showBought);
       await save();
       fold.cancel();
       setStriking((ids) => ids.filter((id) => id !== item.id));
@@ -83,11 +84,13 @@ export function Shopping({ items, staples, recipes, members, run }: Props) {
         >
           <Checkbox.HiddenInput />
           <Checkbox.Control />
-          <Checkbox.Label textDecoration={item.bought ? "line-through" : undefined}>
-            <Box as="span" position="relative" color={striking.includes(item.id) ? "fg.muted" : undefined}>
+          <Checkbox.Label>
+            <Box as="span" position="relative" color={item.bought || striking.includes(item.id) ? "fg.muted" : undefined}>
               {itemLabel(item.name, item.quantity, item.unit)}
               {item.detail && <Text as="span" color="fg.muted"> · {item.detail}</Text>}
-              {striking.includes(item.id) && <Strike />}
+              {(item.bought || striking.includes(item.id)) && (
+                <Strike id={item.id} animate={striking.includes(item.id)} />
+              )}
             </Box>
           </Checkbox.Label>
         </Checkbox.Root>
@@ -151,9 +154,10 @@ export function Shopping({ items, staples, recipes, members, run }: Props) {
 
   const general = items.filter((i) => !i.recipe_id);
   const forRecipes = items.filter((i) => i.recipe_id);
-  const shown = view === "general" ? general : forRecipes;
   const pending = general.filter((i) => !i.bought);
-  const bought = shown.filter((i) => i.bought);
+  const bought = (view === "general" ? general : forRecipes).filter((i) => i.bought);
+  // Con los tachados a la vista, van al final de su grupo.
+  const visible = (group: ShoppingItem[]) => [...group.filter((i) => !i.bought), ...(showBought ? group.filter((i) => i.bought) : [])];
   const views = [
     ["general", "Lista", pending.length],
     ["staples", "Fijos", staples.length],
@@ -225,7 +229,18 @@ export function Shopping({ items, staples, recipes, members, run }: Props) {
 
   return (
     <Stack gap="4">
-      <Heading size="lg">Súper</Heading>
+      <HStack justify="space-between" minH="8">
+        <Heading size="lg">Súper</Heading>
+        {view !== "staples" && (
+          <Switch.Root checked={showBought} onCheckedChange={toggleBought}>
+            <Switch.HiddenInput />
+            <Switch.Label fontWeight="normal">Ver tachados ({bought.length})</Switch.Label>
+            <Switch.Control>
+              <Switch.Thumb />
+            </Switch.Control>
+          </Switch.Root>
+        )}
+      </HStack>
       <HStack>
         {views.map(([value, label, count]) => (
           <Button key={value} flex="1" position="relative" size="sm" variant={view === value ? "solid" : "outline"} aria-pressed={view === value} onClick={() => setView(value)}>
@@ -243,7 +258,7 @@ export function Shopping({ items, staples, recipes, members, run }: Props) {
         <>
         <Stack gap="0">
           {categories.map((c) => {
-            const group = pending.filter((i) => i.category === c.value);
+            const group = visible(general.filter((i) => i.category === c.value));
             return (
               group.length > 0 && (
                 <Stack key={c.value} gap="0" pb="3">
@@ -253,7 +268,7 @@ export function Shopping({ items, staples, recipes, members, run }: Props) {
               )
             );
           })}
-          {pending.length === 0 && <Text color="fg.muted">La lista está vacía.</Text>}
+          {visible(general).length === 0 && <Text color="fg.muted">La lista está vacía.</Text>}
         </Stack>
         {addSheet}
         </>
@@ -278,7 +293,7 @@ export function Shopping({ items, staples, recipes, members, run }: Props) {
       ) : (
         <Stack gap="0">
           {recipes.map((recipe) => {
-            const group = forRecipes.filter((i) => i.recipe_id === recipe.id && !i.bought);
+            const group = visible(forRecipes.filter((i) => i.recipe_id === recipe.id));
             return (
               group.length > 0 && (
                 <Stack key={recipe.id} gap="0" pb="3">
@@ -288,15 +303,7 @@ export function Shopping({ items, staples, recipes, members, run }: Props) {
               )
             );
           })}
-          {forRecipes.every((i) => i.bought) && <Text color="fg.muted">Nada para recetas. Sumalo desde Recetas.</Text>}
-        </Stack>
-      )}
-      {view !== "staples" && bought.length > 0 && (
-        <Stack gap="0">
-          <Button variant="ghost" alignSelf="flex-start" aria-expanded={showBought} onClick={toggleBought}>
-            {showBought ? "Ocultar" : "Mostrar"} comprados ({bought.length})
-          </Button>
-          {showBought && bought.map(row)}
+          {visible(forRecipes).length === 0 && <Text color="fg.muted">Nada para recetas. Sumalo desde Recetas.</Text>}
         </Stack>
       )}
     </Stack>

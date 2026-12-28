@@ -31,10 +31,11 @@ function draw(element: SVGSVGElement | null, duration: number, delay: number) {
 export const drawLine = (element: SVGSVGElement | null) => draw(element, 380, 0);
 export const drawSecondLine = (element: SVGSVGElement | null) => draw(element, 300, 180);
 
-/** Espera a que se dibuje el trazo y pliega la fila. Llamar a cancel() después de guardar. */
-export async function strikeAndFold(row: HTMLElement | null): Promise<{ cancel: () => void }> {
+/** Espera a que se dibuje el trazo y, si hace falta, pliega la fila. Llamar a cancel() después de guardar. */
+export async function strikeAndFold(row: HTMLElement | null, hide: boolean): Promise<{ cancel: () => void }> {
   if (!row || calm()) return { cancel: () => {} };
   await new Promise((resolve) => setTimeout(resolve, 550));
+  if (!hide) return { cancel: () => {} };
   const fold = row.animate(
     [
       { height: `${row.offsetHeight}px`, opacity: 1, overflow: "hidden" },
