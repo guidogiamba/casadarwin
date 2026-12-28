@@ -1,4 +1,4 @@
-import { Box, Button, Checkbox, Heading, HStack, IconButton, Input, Menu, Portal, Separator, Stack, Switch, Text } from "@chakra-ui/react";
+import { Box, Button, Checkbox, Circle, HStack, Heading, IconButton, Input, Menu, Portal, Separator, Stack, Switch, Text } from "@chakra-ui/react";
 import { type FormEvent, useState } from "react";
 import { LuEllipsisVertical, LuX } from "react-icons/lu";
 import { floatUp, pop, strikeAndFold } from "../lib/animations";
@@ -243,8 +243,18 @@ export function Shopping({ items, staples, recipes, members, run }: Props) {
       </HStack>
       <HStack>
         {views.map(([value, label, count]) => (
-          <Button key={value} flex="1" position="relative" size="sm" variant={view === value ? "solid" : "outline"} aria-pressed={view === value} onClick={() => setView(value)}>
-            {label} ({count})
+          <Button key={value} flex="1" position="relative" size="sm" px="1" gap="1.5" variant={view === value ? "solid" : "outline"} aria-pressed={view === value} onClick={() => setView(value)}>
+            {label}
+            <Circle
+              as="span"
+              size="6"
+              bg={view === value ? "bg" : "sofa.100"}
+              color="sofa.800"
+              textStyle="xs"
+              fontVariantNumeric="tabular-nums"
+            >
+              {count}
+            </Circle>
             {value === "general" && plusOnes > 0 && (
               <Box as="span" key={plusOnes} ref={floatUp} aria-hidden position="absolute" top="0" right="2" opacity="0" color="sofa.700" fontWeight="bold" pointerEvents="none">
                 +1
