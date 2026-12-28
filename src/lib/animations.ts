@@ -18,14 +18,18 @@ export function floatUp(element: HTMLElement | null) {
   );
 }
 
-export function drawLine(element: SVGSVGElement | null) {
+function draw(element: SVGSVGElement | null, duration: number, delay: number) {
   if (!element || calm()) return;
   element.animate([{ clipPath: "inset(-5px 100% -5px 0)" }, { clipPath: "inset(-5px -5px -5px 0)" }], {
-    duration: 380,
+    duration,
+    delay,
     easing: "ease-in-out",
     fill: "backwards",
   });
 }
+
+export const drawLine = (element: SVGSVGElement | null) => draw(element, 380, 0);
+export const drawSecondLine = (element: SVGSVGElement | null) => draw(element, 300, 180);
 
 /** Espera a que se dibuje el trazo y pliega la fila. Llamar a cancel() después de guardar. */
 export async function strikeAndFold(row: HTMLElement | null): Promise<{ cancel: () => void }> {
