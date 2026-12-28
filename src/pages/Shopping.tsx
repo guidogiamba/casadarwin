@@ -1,10 +1,12 @@
 import { Box, Button, Checkbox, Heading, HStack, IconButton, Input, Menu, Portal, Separator, Stack, Text } from "@chakra-ui/react";
 import { type FormEvent, useState } from "react";
 import { LuEllipsisVertical, LuX } from "react-icons/lu";
-import { floatUp, pop } from "../lib/animations";
+import { floatUp, pop, strikeAndFold } from "../lib/animations";
 import { BottomSheet } from "../components/BottomSheet";
 import { ResponsibleBadge } from "../components/ResponsibleBadge";
+import { SectionTitle } from "../components/SectionTitle";
 import { Select } from "../components/Select";
+import { Strike } from "../components/Strike";
 import { categories } from "../lib/categories";
 import { itemLabel, units } from "../lib/quantity";
 import { matches } from "../lib/staples";
@@ -58,19 +60,35 @@ export function Shopping({ items, staples, recipes, members, run }: Props) {
     setShowBought(!showBought);
   }
 
+  const [striking, setStriking] = useState<string[]>([]);
+
+  const tick = (item: ShoppingItem, bought: boolean) =>
+    once(async () => {
+      const save = () => run(table().update({ bought }).eq("id", item.id));
+      if (!bought) return save();
+      setStriking((ids) => [...ids, item.id]);
+      const fold = await strikeAndFold(document.getElementById(`item-${item.id}`));
+      await save();
+      fold.cancel();
+      setStriking((ids) => ids.filter((id) => id !== item.id));
+    }, item.id);
+
   const row = (item: ShoppingItem) => (
-    <Box key={item.id} py="2" borderBottomWidth="1px">
+    <Box key={item.id} id={`item-${item.id}`} py="2" borderBottomWidth="1px">
       <HStack justify="space-between">
         <Checkbox.Root
           flex="1"
-          checked={item.bought}
-          onCheckedChange={(e) => void run(table().update({ bought: e.checked === true }).eq("id", item.id))}
+          checked={item.bought || striking.includes(item.id)}
+          onCheckedChange={(e) => void tick(item, e.checked === true)}
         >
           <Checkbox.HiddenInput />
           <Checkbox.Control />
           <Checkbox.Label textDecoration={item.bought ? "line-through" : undefined}>
-            {itemLabel(item.name, item.quantity, item.unit)}
-            {item.detail && <Text as="span" color="fg.muted"> · {item.detail}</Text>}
+            <Box as="span" position="relative" color={striking.includes(item.id) ? "fg.muted" : undefined}>
+              {itemLabel(item.name, item.quantity, item.unit)}
+              {item.detail && <Text as="span" color="fg.muted"> · {item.detail}</Text>}
+              {striking.includes(item.id) && <Strike />}
+            </Box>
           </Checkbox.Label>
         </Checkbox.Root>
         {!item.recipe_id && item.added_by && <ResponsibleBadge members={members} id={item.added_by} />}
@@ -229,7 +247,7 @@ export function Shopping({ items, staples, recipes, members, run }: Props) {
             return (
               group.length > 0 && (
                 <Stack key={c.value} gap="0" pb="3">
-                  <Heading size="sm">{title(c)}</Heading>
+                  <SectionTitle tint={c.tint}>{title(c)}</SectionTitle>
                   {group.map(row)}
                 </Stack>
               )
@@ -247,7 +265,7 @@ export function Shopping({ items, staples, recipes, members, run }: Props) {
               return (
                 group.length > 0 && (
                   <Stack key={c.value} gap="0" pb="3">
-                    <Heading size="sm">{title(c)}</Heading>
+                    <SectionTitle tint={c.tint}>{title(c)}</SectionTitle>
                     {group.map(stapleRow)}
                   </Stack>
                 )
@@ -264,7 +282,7 @@ export function Shopping({ items, staples, recipes, members, run }: Props) {
             return (
               group.length > 0 && (
                 <Stack key={recipe.id} gap="0" pb="3">
-                  <Heading size="sm">🍳 {recipe.name}</Heading>
+                  <SectionTitle tint="#E6E9DA">{`🍳 ${recipe.name}`}</SectionTitle>
                   {group.map(row)}
                 </Stack>
               )
