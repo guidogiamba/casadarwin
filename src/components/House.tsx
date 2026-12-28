@@ -1,5 +1,6 @@
 import { Box, Button, Center, Container, HStack, Spinner, Tabs, Text } from "@chakra-ui/react";
 import { useState } from "react";
+import { LuHouse, LuShoppingBag, LuShoppingCart, LuSprout } from "react-icons/lu";
 import { Plants } from "../pages/Plants";
 import { Shopping } from "../pages/Shopping";
 import { Today } from "../pages/Today";
@@ -11,10 +12,10 @@ import { Brand } from "./Brand";
 import { Notifications } from "./Notifications";
 
 const tabs = [
-  ["today", "Hoy"],
-  ["shopping", "Súper"],
-  ["wishlist", "Casa"],
-  ["plants", "Plantas"],
+  ["today", "Casa", LuHouse],
+  ["plants", "Plantas", LuSprout],
+  ["shopping", "Súper", LuShoppingCart],
+  ["wishlist", "Compras", LuShoppingBag],
 ] as const;
 
 export function House({ userId }: { userId: string }) {
@@ -82,10 +83,11 @@ export function House({ userId }: { userId: string }) {
           />
         </Tabs.Content>
       </Container>
-      <Box position="fixed" bottom="0" insetX="0" bg="bg.panel" borderTopWidth="1px" pb="env(safe-area-inset-bottom)">
+      <Box position="fixed" zIndex="docked" bottom="0" insetX="0" bg="bg.panel" borderTopWidth="1px" pb="env(safe-area-inset-bottom)">
         <Tabs.List maxW="md" mx="auto">
-          {tabs.map(([value, label]) => (
-            <Tabs.Trigger key={value} value={value} h="14">
+          {tabs.map(([value, label, Icon]) => (
+            <Tabs.Trigger key={value} value={value} h="16" flexDirection="column" justifyContent="center" gap="1">
+              <Icon size={22} />
               {label}
             </Tabs.Trigger>
           ))}

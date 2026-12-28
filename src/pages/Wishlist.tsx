@@ -102,7 +102,7 @@ export function Wishlist({ items, run, invoke }: { items: WishlistItem[]; run: R
 
   return (
     <Stack gap="4">
-      <Heading size="lg">Para la casa</Heading>
+      <Heading size="lg">Compras</Heading>
       <form onSubmit={add}>
         <Stack gap="2">
           <Input placeholder="Qué queremos" aria-label="Nombre" value={name} onChange={(e) => setName(e.target.value)} />

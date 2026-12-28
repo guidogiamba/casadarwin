@@ -1,6 +1,15 @@
 export type Member = { user_id: string; display_name: string };
 
-export type Category = "butcher" | "greengrocer" | "general" | "none";
+export type Category =
+  | "greengrocer"
+  | "butcher"
+  | "dairy"
+  | "pantry"
+  | "cleaning"
+  | "toiletries"
+  | "pet"
+  | "general"
+  | "none";
 
 export type ShoppingItem = {
   id: string;

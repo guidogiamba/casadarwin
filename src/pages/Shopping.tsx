@@ -1,23 +1,32 @@
-import { Button, Heading, HStack, Input, Stack, Text } from "@chakra-ui/react";
+import { Box, Button, Checkbox, Heading, HStack, IconButton, Input, Menu, Portal, Stack, Text } from "@chakra-ui/react";
 import { type FormEvent, useState } from "react";
-import { Item } from "../components/Item";
+import { LuEllipsisVertical } from "react-icons/lu";
 import { Select } from "../components/Select";
 import { supabase } from "../lib/supabase";
 import type { Category, ShoppingItem } from "../lib/types";
 import type { Run } from "../lib/useHouseData";
 
-const categories: { value: Category; emoji: string; label: string }[] = [
-  { value: "butcher", emoji: "🥩", label: "Carnicería" },
+const categories: { value: Category; emoji?: string; label: string }[] = [
   { value: "greengrocer", emoji: "🥬", label: "Verdulería" },
+  { value: "butcher", emoji: "🥩", label: "Carnicería" },
+  { value: "dairy", emoji: "🧀", label: "Lácteos y fiambres" },
+  { value: "pantry", emoji: "🥫", label: "Almacén" },
+  { value: "cleaning", emoji: "🧽", label: "Limpieza" },
+  { value: "toiletries", emoji: "🧴", label: "Perfumería" },
+  { value: "pet", emoji: "🐾", label: "Gata" },
   { value: "general", emoji: "🛒", label: "General" },
-  { value: "none", emoji: "❓", label: "Sin categoría" },
+  { value: "none", label: "Sin categoría" },
 ];
-const options = categories.map((c) => ({ value: c.value, label: `${c.emoji} ${c.label}` }));
+const title = (c: (typeof categories)[number]) => (c.emoji ? `${c.emoji} ${c.label}` : c.label);
+const options = categories.map((c) => ({ value: c.value, label: title(c) }));
+const SHOW_BOUGHT = "showBought";
 
 export function Shopping({ items, run }: { items: ShoppingItem[]; run: Run }) {
   const [name, setName] = useState("");
   const [quantity, setQuantity] = useState("1");
   const [category, setCategory] = useState<string>("none");
+  const [editing, setEditing] = useState<string | null>(null);
+  const [showBought, setShowBought] = useState(() => localStorage.getItem(SHOW_BOUGHT) === "yes");
   const table = () => supabase!.from("shopping_items");
 
   async function add(event: FormEvent) {
@@ -30,23 +39,65 @@ export function Shopping({ items, run }: { items: ShoppingItem[]; run: Run }) {
     }
   }
 
+  function toggleBought() {
+    localStorage.setItem(SHOW_BOUGHT, showBought ? "no" : "yes");
+    setShowBought(!showBought);
+  }
+
   const row = (item: ShoppingItem) => (
-    <Item
-      key={item.id}
-      checked={item.bought}
-      label={item.quantity > 1 ? `${item.name} x${item.quantity}` : item.name}
-      onToggle={(bought) => void run(table().update({ bought }).eq("id", item.id))}
-      onDelete={() => void run(table().delete().eq("id", item.id))}
-      extra={
-        <Select
-          label={`Categoría de ${item.name}`}
-          width="20"
-          value={item.category}
-          options={categories.map((c) => ({ value: c.value, label: c.emoji }))}
-          onChange={(next) => void run(table().update({ category: next }).eq("id", item.id))}
-        />
-      }
-    />
+    <Box key={item.id} py="2" borderBottomWidth="1px">
+      <HStack justify="space-between">
+        <Checkbox.Root
+          flex="1"
+          checked={item.bought}
+          onCheckedChange={(e) => void run(table().update({ bought: e.checked === true }).eq("id", item.id))}
+        >
+          <Checkbox.HiddenInput />
+          <Checkbox.Control />
+          <Checkbox.Label textDecoration={item.bought ? "line-through" : undefined}>
+            {item.quantity > 1 ? `${item.name} x${item.quantity}` : item.name}
+          </Checkbox.Label>
+        </Checkbox.Root>
+        <Menu.Root
+          onSelect={({ value }) => {
+            if (value === "category") setEditing(item.id);
+            if (value === "delete") void run(table().delete().eq("id", item.id));
+          }}
+        >
+          <Menu.Trigger asChild>
+            <IconButton aria-label={`Opciones de ${item.name}`} size="sm" variant="ghost">
+              <LuEllipsisVertical />
+            </IconButton>
+          </Menu.Trigger>
+          <Portal>
+            <Menu.Positioner>
+              <Menu.Content bg="bg.panel">
+                <Menu.Item value="category">Editar categoría</Menu.Item>
+                <Menu.Item value="delete" color="fg.error">
+                  Borrar
+                </Menu.Item>
+              </Menu.Content>
+            </Menu.Positioner>
+          </Portal>
+        </Menu.Root>
+      </HStack>
+      {editing === item.id && (
+        <HStack pt="2">
+          <Select
+            label={`Categoría de ${item.name}`}
+            value={item.category}
+            options={options}
+            onChange={(next) => {
+              setEditing(null);
+              void run(table().update({ category: next }).eq("id", item.id));
+            }}
+          />
+          <Button size="sm" variant="ghost" flexShrink="0" onClick={() => setEditing(null)}>
+            Cancelar
+          </Button>
+        </HStack>
+      )}
+    </Box>
   );
 
   const pending = items.filter((i) => !i.bought);
@@ -57,19 +108,19 @@ export function Shopping({ items, run }: { items: ShoppingItem[]; run: Run }) {
       <Heading size="lg">Súper</Heading>
       <form onSubmit={add}>
         <Stack gap="2">
-        <Select label="Categoría" value={category} options={options} onChange={setCategory} />
-        <HStack>
-          <Input placeholder="Agregar item" aria-label="Item" value={name} onChange={(e) => setName(e.target.value)} />
-          <Input
-            type="number"
-            min="1"
-            w="20"
-            aria-label="Cantidad"
-            value={quantity}
-            onChange={(e) => setQuantity(e.target.value)}
-          />
-          <Button type="submit">Sumar</Button>
-        </HStack>
+          <Select label="Categoría" value={category} options={options} onChange={setCategory} />
+          <HStack>
+            <Input placeholder="Agregar item" aria-label="Item" value={name} onChange={(e) => setName(e.target.value)} />
+            <Input
+              type="number"
+              min="1"
+              w="20"
+              aria-label="Cantidad"
+              value={quantity}
+              onChange={(e) => setQuantity(e.target.value)}
+            />
+            <Button type="submit">Sumar</Button>
+          </HStack>
         </Stack>
       </form>
       <Stack gap="0">
@@ -78,9 +129,7 @@ export function Shopping({ items, run }: { items: ShoppingItem[]; run: Run }) {
           return (
             group.length > 0 && (
               <Stack key={c.value} gap="0" pb="3">
-                <Heading size="sm">
-                  {c.emoji} {c.label}
-                </Heading>
+                <Heading size="sm">{title(c)}</Heading>
                 {group.map(row)}
               </Stack>
             )
@@ -90,8 +139,10 @@ export function Shopping({ items, run }: { items: ShoppingItem[]; run: Run }) {
       </Stack>
       {bought.length > 0 && (
         <Stack gap="0">
-          <Heading size="sm">Comprados ({bought.length})</Heading>
-          {bought.map(row)}
+          <Button variant="ghost" alignSelf="flex-start" aria-expanded={showBought} onClick={toggleBought}>
+            {showBought ? "Ocultar" : "Mostrar"} comprados ({bought.length})
+          </Button>
+          {showBought && bought.map(row)}
         </Stack>
       )}
     </Stack>
