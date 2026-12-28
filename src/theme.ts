@@ -21,7 +21,12 @@ const palette = (name: string, solid: string, fg: string) => ({
 });
 
 export const system = createSystem(defaultConfig, {
-  globalCss: { html: { colorPalette: "sofa" }, body: { bg: "bg", color: "fg" } },
+  globalCss: {
+    html: { colorPalette: "sofa" },
+    body: { bg: "bg", color: "fg" },
+    // Safari en iPhone hace zoom al tocar un campo con letra menor a 16px y no lo deshace.
+    "input, select, textarea": { fontSize: "16px !important" },
+  },
   theme: {
     tokens: {
       colors: {
