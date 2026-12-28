@@ -15,7 +15,7 @@ const tabs = [
   ["today", "Casa", LuHouse],
   ["shopping", "Súper", LuShoppingCart],
   ["plants", "Plantas", LuSprout],
-  ["wishlist", "Compras", LuShoppingBag],
+  ["wishlist", "Wishlist", LuShoppingBag],
 ] as const;
 
 export function House({ userId }: { userId: string }) {
