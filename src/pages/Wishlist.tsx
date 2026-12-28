@@ -5,6 +5,7 @@ import { BottomSheet } from "../components/BottomSheet";
 import { supabase } from "../lib/supabase";
 import type { WishlistItem } from "../lib/types";
 import type { Invoke, Run } from "../lib/useHouseData";
+import { useOnce } from "../lib/useOnce";
 
 export function Wishlist({ items, run, invoke }: { items: WishlistItem[]; run: Run; invoke: Invoke }) {
   const [name, setName] = useState("");
@@ -12,6 +13,7 @@ export function Wishlist({ items, run, invoke }: { items: WishlistItem[]; run: R
   const [link, setLink] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [saving, once] = useOnce();
   const [adding, setAdding] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
   const table = () => supabase!.from("wishlist_items");
@@ -116,7 +118,7 @@ export function Wishlist({ items, run, invoke }: { items: WishlistItem[]; run: R
         {pending.map(card)}
       </SimpleGrid>
       <BottomSheet title="Agregar compra" trigger="Agregar compra" open={adding} onOpenChange={setAdding}>
-        <form onSubmit={add}>
+        <form onSubmit={(e) => { e.preventDefault(); void once(() => add(e)); }}>
           <Stack gap="3">
             <Input placeholder="Qué queremos" aria-label="Nombre" required value={name} onChange={(e) => setName(e.target.value)} />
             <Input
@@ -137,7 +139,7 @@ export function Wishlist({ items, run, invoke }: { items: WishlistItem[]; run: R
               onChange={(e) => setLink(e.target.value)}
             />
             {saveFailed && <Text color="fg.error">No se pudo guardar. Probá de nuevo.</Text>}
-            <Button type="submit">Agregar</Button>
+            <Button type="submit" loading={saving}>Agregar</Button>
           </Stack>
         </form>
       </BottomSheet>

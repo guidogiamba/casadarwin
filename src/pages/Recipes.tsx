@@ -5,6 +5,7 @@ import { parseIngredients } from "../lib/ingredients";
 import { supabase } from "../lib/supabase";
 import type { Recipe, ShoppingItem } from "../lib/types";
 import type { Run } from "../lib/useHouseData";
+import { useOnce } from "../lib/useOnce";
 
 type Props = { recipes: Recipe[]; shopping: ShoppingItem[]; run: Run };
 
@@ -13,6 +14,7 @@ export function Recipes({ recipes, shopping, run }: Props) {
   const [name, setName] = useState("");
   const [link, setLink] = useState("");
   const [content, setContent] = useState("");
+  const [saving, once] = useOnce();
   const [adding, setAdding] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [draft, setDraft] = useState<string | null>(null);
@@ -115,7 +117,7 @@ export function Recipes({ recipes, shopping, run }: Props) {
                 <Checkbox.Label>{ingredient.name}</Checkbox.Label>
               </Checkbox.Root>
             ))}
-            <Button onClick={() => void send()} disabled={chosen === 0}>Mandar {chosen} al súper</Button>
+            <Button onClick={() => void once(send)} disabled={chosen === 0} loading={saving}>Mandar {chosen} al súper</Button>
           </Stack>
         ) : (
           <Stack gap="3">
@@ -171,13 +173,13 @@ export function Recipes({ recipes, shopping, run }: Props) {
         {recipes.length === 0 && <Text color="fg.muted">Todavía no hay recetas.</Text>}
       </Stack>
       <BottomSheet title="Agregar receta" trigger="Agregar receta" open={adding} onOpenChange={setAdding}>
-        <form onSubmit={add}>
+        <form onSubmit={(e) => { e.preventDefault(); void once(() => add(e)); }}>
           <Stack gap="3">
             <Input placeholder="Nombre" aria-label="Nombre" required value={name} onChange={(e) => setName(e.target.value)} />
             <Input type="url" placeholder="Link (opcional)" aria-label="Link" value={link} onChange={(e) => setLink(e.target.value)} />
             <Textarea placeholder="Ingredientes, uno por línea" aria-label="Ingredientes" rows={5} maxLength={10000} value={content} onChange={(e) => setContent(e.target.value)} />
             {formError && <Text color="fg.error">{formError}</Text>}
-            <Button type="submit">Guardar</Button>
+            <Button type="submit" loading={saving}>Guardar</Button>
           </Stack>
         </form>
       </BottomSheet>

@@ -5,16 +5,16 @@ export type Category =
   | "butcher"
   | "dairy"
   | "pantry"
+  | "dietetic"
   | "cleaning"
-  | "toiletries"
   | "pet"
-  | "general"
   | "none";
 
 export type ShoppingItem = {
   id: string;
   name: string;
   quantity: number;
+  unit?: string;
   category: Category;
   bought: boolean;
   recipe_id?: string | null;

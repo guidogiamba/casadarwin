@@ -4,9 +4,11 @@ import { LuEllipsisVertical } from "react-icons/lu";
 import { BottomSheet } from "../components/BottomSheet";
 import { Select } from "../components/Select";
 import { categories } from "../lib/categories";
+import { itemLabel, units } from "../lib/quantity";
 import { supabase } from "../lib/supabase";
 import type { Category, Recipe, ShoppingItem } from "../lib/types";
 import type { Run } from "../lib/useHouseData";
+import { useOnce } from "../lib/useOnce";
 
 const title = (c: (typeof categories)[number]) => (c.emoji ? `${c.emoji} ${c.label}` : c.label);
 const options = categories.map((c) => ({ value: c.value, label: title(c) }));
@@ -18,6 +20,8 @@ export function Shopping({ items, recipes, run }: Props) {
   const [view, setView] = useState<"general" | "recipes">("general");
   const [name, setName] = useState("");
   const [quantity, setQuantity] = useState("1");
+  const [unit, setUnit] = useState("unit");
+  const [saving, once] = useOnce();
   const [category, setCategory] = useState<string>("none");
   const [editing, setEditing] = useState<string | null>(null);
   const [showBought, setShowBought] = useState(() => localStorage.getItem(SHOW_BOUGHT) === "yes");
@@ -28,12 +32,13 @@ export function Shopping({ items, recipes, run }: Props) {
   async function add(event: FormEvent) {
     event.preventDefault();
     if (!name.trim()) return;
-    const ok = await run(table().insert({ name: name.trim(), quantity: Number(quantity) || 1, category }));
+    const ok = await run(table().insert({ name: name.trim(), quantity: Number(quantity) || 1, unit, category }));
     setSaveFailed(!ok);
     if (ok) {
       setAdding(false);
       setName("");
       setQuantity("1");
+      setUnit("unit");
     }
   }
 
@@ -53,7 +58,7 @@ export function Shopping({ items, recipes, run }: Props) {
           <Checkbox.HiddenInput />
           <Checkbox.Control />
           <Checkbox.Label textDecoration={item.bought ? "line-through" : undefined}>
-            {item.quantity > 1 ? `${item.name} x${item.quantity}` : item.name}
+            {itemLabel(item.name, item.quantity, item.unit)}
             {item.detail && <Text as="span" color="fg.muted"> · {item.detail}</Text>}
           </Checkbox.Label>
         </Checkbox.Root>
@@ -137,19 +142,25 @@ export function Shopping({ items, recipes, run }: Props) {
           {pending.length === 0 && <Text color="fg.muted">La lista está vacía.</Text>}
         </Stack>
         <BottomSheet title="Agregar producto" trigger="Agregar producto" open={adding} onOpenChange={setAdding}>
-          <form onSubmit={add}>
+          <form onSubmit={(e) => { e.preventDefault(); void once(() => add(e)); }}>
             <Stack gap="3">
               <Input placeholder="Qué falta" aria-label="Item" required value={name} onChange={(e) => setName(e.target.value)} />
               <Select label="Categoría" value={category} options={options} onChange={setCategory} />
-              <Input
-                type="number"
-                min="1"
-                aria-label="Cantidad"
-                value={quantity}
-                onChange={(e) => setQuantity(e.target.value)}
-              />
+              <HStack>
+                <Input
+                  type="number"
+                  min="0.01"
+                  step="any"
+                  inputMode="decimal"
+                  aria-label="Cantidad"
+                  flex="1"
+                  value={quantity}
+                  onChange={(e) => setQuantity(e.target.value)}
+                />
+                <Select label="Unidad" value={unit} options={units} onChange={setUnit} />
+              </HStack>
               {saveFailed && <Text color="fg.error">No se pudo guardar. Probá de nuevo.</Text>}
-              <Button type="submit">Agregar</Button>
+              <Button type="submit" loading={saving}>Agregar</Button>
             </Stack>
           </form>
         </BottomSheet>

@@ -7,6 +7,7 @@ import { WeekCalendar } from "../components/WeekCalendar";
 import { supabase } from "../lib/supabase";
 import type { Member, Watering } from "../lib/types";
 import type { Invoke, Run } from "../lib/useHouseData";
+import { useOnce } from "../lib/useOnce";
 import { formatDate, weekSchedule, type PlantStatus } from "../lib/watering";
 
 type Props = {
@@ -25,6 +26,7 @@ export function Plants({ statuses, waterings, members, today, run, invoke, onWat
   const [responsible, setResponsible] = useState("");
   const [searching, setSearching] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [saving, once] = useOnce();
   const [adding, setAdding] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
   const [frequency, setFrequency] = useState("");
@@ -151,7 +153,7 @@ export function Plants({ statuses, waterings, members, today, run, invoke, onWat
         {statuses.length === 0 && <Text color="fg.muted">Todavía no hay plantas.</Text>}
       </Stack>
       <BottomSheet title="Agregar planta" trigger="Agregar planta" open={adding} onOpenChange={setAdding}>
-                <form onSubmit={add}>
+                <form onSubmit={(e) => { e.preventDefault(); void once(() => add(e)); }}>
                   <Stack gap="3">
                     <Input placeholder="Nombre" aria-label="Nombre" required value={name} onChange={(e) => setName(e.target.value)} />
                     <Select label="Responsable" value={responsible} options={memberOptions} onChange={setResponsible} />
@@ -166,7 +168,7 @@ export function Plants({ statuses, waterings, members, today, run, invoke, onWat
                       onChange={(e) => setFrequency(e.target.value)}
                     />
                     {saveFailed && <Text color="fg.error">No se pudo guardar. Probá de nuevo.</Text>}
-                    <Button type="submit" disabled={!responsible}>
+                    <Button type="submit" disabled={!responsible} loading={saving}>
                       Agregar planta
                     </Button>
                   </Stack>

@@ -8,6 +8,7 @@ import { Today } from "../pages/Today";
 import { Wishlist } from "../pages/Wishlist";
 import { supabase } from "../lib/supabase";
 import { useHouseData } from "../lib/useHouseData";
+import { useOnce } from "../lib/useOnce";
 import { plantStatuses, toDateString } from "../lib/watering";
 import { Brand } from "./Brand";
 import { Notifications } from "./Notifications";
@@ -22,6 +23,7 @@ const tabs = [
 
 export function House({ userId }: { userId: string }) {
   const { data, loading, error, run, invoke } = useHouseData();
+  const [, once] = useOnce();
   const [tab, setTab] = useState<string>("today");
 
   if (loading) {
@@ -36,7 +38,7 @@ export function House({ userId }: { userId: string }) {
   const statuses = plantStatuses(data.plants, data.waterings, today);
   const due = statuses.filter((s) => s.daysLeft <= 0);
   const water = (plantId: string) =>
-    void run(supabase!.from("waterings").insert({ plant_id: plantId, watered_on: today }));
+    void once(() => run(supabase!.from("waterings").insert({ plant_id: plantId, watered_on: today })), plantId);
   const isMember = data.members.some((m) => m.user_id === userId);
 
   return (
