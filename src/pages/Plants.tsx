@@ -77,7 +77,7 @@ export function Plants({ statuses, waterings, members, today, run, invoke, onWat
         <PlantRow
           status={selected}
           today={today}
-          responsible={memberName(plant.responsible_id)}
+          members={members}
           onWater={() => onWater(plant.id)}
         />
         <Select
@@ -143,7 +143,7 @@ export function Plants({ statuses, waterings, members, today, run, invoke, onWat
             key={status.plant.id}
             status={status}
             today={today}
-            responsible={memberName(status.plant.responsible_id)}
+            members={members}
             onWater={() => onWater(status.plant.id)}
             onOpen={() => setSelectedId(status.plant.id)}
           />

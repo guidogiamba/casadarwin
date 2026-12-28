@@ -25,7 +25,7 @@ export function Today({ due, members, pendingShopping, today, onWater, onGoShopp
               key={status.plant.id}
               status={status}
               today={today}
-              responsible={members.find((m) => m.user_id === status.plant.responsible_id)?.display_name}
+              members={members}
               onWater={() => onWater(status.plant.id)}
             />
           ))}
