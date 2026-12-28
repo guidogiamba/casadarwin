@@ -6,7 +6,7 @@ import { ResponsibleBadge } from "../components/ResponsibleBadge";
 import { Select } from "../components/Select";
 import { categories } from "../lib/categories";
 import { itemLabel, units } from "../lib/quantity";
-import { sameName } from "../lib/staples";
+import { matches } from "../lib/staples";
 import { supabase } from "../lib/supabase";
 import type { Category, Member, Recipe, ShoppingItem, Staple } from "../lib/types";
 import type { Run } from "../lib/useHouseData";
@@ -32,8 +32,8 @@ export function Shopping({ items, staples, recipes, members, run }: Props) {
   const table = () => supabase!.from("shopping_items");
 
   const staplesTable = () => supabase!.from("staples");
-  const stapleFor = (itemName: string) => staples.find((s) => sameName(s.name, itemName));
-  const isListed = (itemName: string) => items.some((i) => !i.recipe_id && !i.bought && sameName(i.name, itemName));
+  const stapleFor = (item: ShoppingItem) => staples.find((s) => matches(item, s, staples));
+  const isListed = (staple: Staple) => items.some((i) => !i.recipe_id && !i.bought && matches(i, staple, staples));
 
   async function add(event: FormEvent) {
     event.preventDefault();
@@ -74,7 +74,7 @@ export function Shopping({ items, staples, recipes, members, run }: Props) {
           onSelect={({ value }) => {
             if (value === "category") setEditing(item.id);
             if (value === "staple") {
-              const staple = stapleFor(item.name);
+              const staple = stapleFor(item);
               void once(
                 () =>
                   run(
@@ -97,7 +97,7 @@ export function Shopping({ items, staples, recipes, members, run }: Props) {
             <Menu.Positioner>
               <Menu.Content bg="bg.panel">
                 {!item.recipe_id && (
-                  <Menu.Item value="staple">{stapleFor(item.name) ? "Quitar de Fijos" : "Agregar a Fijos"}</Menu.Item>
+                  <Menu.Item value="staple">{stapleFor(item) ? "Quitar de Fijos" : "Agregar a Fijos"}</Menu.Item>
                 )}
                 <Menu.Item value="category">Editar categoría</Menu.Item>
                 <Menu.Item value="delete" color="fg.error">
@@ -168,7 +168,7 @@ export function Shopping({ items, staples, recipes, members, run }: Props) {
   const stapleRow = (staple: Staple) => (
     <HStack key={staple.id} justify="space-between" py="2" borderBottomWidth="1px">
       <Text flex="1">{itemLabel(staple.name, staple.quantity, staple.unit)}</Text>
-      {isListed(staple.name) ? (
+      {isListed(staple) ? (
         <Text textStyle="sm" color="fg.muted">
           En la lista ✓
         </Text>

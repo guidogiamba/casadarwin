@@ -8,7 +8,8 @@ create table public.staples (
   unit text not null default 'unit' check (unit in ('unit', 'kg', 'g', 'l', 'ml', 'pack')),
   created_at timestamptz not null default now()
 );
-create unique index staples_name_idx on public.staples (lower(name));
+-- El mismo producto puede estar en dos categorías (se compra en dos lugares distintos).
+create unique index staples_name_idx on public.staples (lower(name), category);
 
 alter table public.staples enable row level security;
 revoke all on public.staples from anon, authenticated;
