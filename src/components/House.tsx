@@ -45,12 +45,7 @@ export function House({ userId }: { userId: string }) {
         <HStack justify="space-between" mb="4">
           <Brand />
           <HStack>
-            <Notifications
-              due={due}
-              pendingShopping={data.shopping.filter((i) => !i.bought && !i.recipe_id).length}
-              onWater={water}
-              onGoShopping={() => setTab("shopping")}
-            />
+            <Notifications due={due} onWater={water} />
             <Button size="xs" variant="ghost" onClick={() => {
               forgetCache();
               void supabase!.auth.signOut();

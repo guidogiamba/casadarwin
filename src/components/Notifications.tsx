@@ -5,14 +5,13 @@ import { statusLabel, type PlantStatus } from "../lib/watering";
 
 type Props = {
   due: PlantStatus[];
-  pendingShopping: number;
   onWater: (plantId: string) => void;
-  onGoShopping: () => void;
 };
 
-export function Notifications({ due, pendingShopping, onWater, onGoShopping }: Props) {
+/** Solo lo que hay que hacer hoy: hoy por hoy, los riegos. */
+export function Notifications({ due, onWater }: Props) {
   const [open, setOpen] = useState(false);
-  const total = due.length + (pendingShopping > 0 ? 1 : 0);
+  const total = due.length;
 
   return (
     <Drawer.Root size="xs" open={open} onOpenChange={(e) => setOpen(e.open)}>
@@ -37,7 +36,7 @@ export function Notifications({ due, pendingShopping, onWater, onGoShopping }: P
             </Drawer.Header>
             <Drawer.Body>
               <Stack gap="3">
-                {total === 0 && <Text color="fg.muted">No hay nada pendiente.</Text>}
+                {total === 0 && <Text color="fg.muted">No hay nada para hoy.</Text>}
                 {due.map(({ plant, daysLeft }) => (
                   <HStack key={plant.id} justify="space-between">
                     <Text>
@@ -48,19 +47,6 @@ export function Notifications({ due, pendingShopping, onWater, onGoShopping }: P
                     </Button>
                   </HStack>
                 ))}
-                {pendingShopping > 0 && (
-                  <Button
-                    variant="subtle"
-                    colorPalette="pink"
-                    justifyContent="space-between"
-                    onClick={() => {
-                      setOpen(false);
-                      onGoShopping();
-                    }}
-                  >
-                    Súper: {pendingShopping} {pendingShopping === 1 ? "pendiente" : "pendientes"} <span>›</span>
-                  </Button>
-                )}
               </Stack>
             </Drawer.Body>
             <Drawer.CloseTrigger asChild>
