@@ -1,10 +1,12 @@
 import { Button, Heading, HStack, Input, Stack, Text } from "@chakra-ui/react";
 import { type FormEvent, useState } from "react";
 import { PlantRow } from "../components/PlantRow";
+import { Select } from "../components/Select";
+import { WeekCalendar } from "../components/WeekCalendar";
 import { supabase } from "../lib/supabase";
 import type { Member, Watering } from "../lib/types";
-import type { Run } from "../lib/useHouseData";
-import { formatDate, type PlantStatus } from "../lib/watering";
+import type { Invoke, Run } from "../lib/useHouseData";
+import { formatDate, weekSchedule, type PlantStatus } from "../lib/watering";
 
 type Props = {
   statuses: PlantStatus[];
@@ -12,45 +14,81 @@ type Props = {
   members: Member[];
   today: string;
   run: Run;
+  invoke: Invoke;
   onWater: (plantId: string) => void;
 };
 
-export function Plants({ statuses, waterings, members, today, run, onWater }: Props) {
+export function Plants({ statuses, waterings, members, today, run, invoke, onWater }: Props) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [name, setName] = useState("");
-  const [location, setLocation] = useState("");
+  const [responsible, setResponsible] = useState("");
+  const [searching, setSearching] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [frequency, setFrequency] = useState("");
   const selected = statuses.find((s) => s.plant.id === selectedId);
 
+  const memberName = (id: string | null) => members.find((m) => m.user_id === id)?.display_name;
+  const memberOptions = [
+    { value: "", label: "Responsable" },
+    ...members.map((m) => ({ value: m.user_id, label: m.display_name })),
+  ];
+
+  async function findTips(plantId: string) {
+    setSearching(plantId);
+    setNotice(null);
+    setNotice(await invoke("plant-care", { plantId }));
+    setSearching(null);
+  }
+
   async function add(event: FormEvent) {
     event.preventDefault();
-    if (!name.trim() || !frequency) return;
-    const ok = await run(
-      supabase!.from("plants").insert({
-        name: name.trim(),
-        location: location.trim() || null,
-        frequency_days: Number(frequency),
-      }),
-    );
-    if (ok) {
-      setName("");
-      setLocation("");
-      setFrequency("");
-    }
+    if (!name.trim() || !frequency || !responsible) return;
+    const insert = await supabase!
+      .from("plants")
+      .insert({ name: name.trim(), responsible_id: responsible, frequency_days: Number(frequency) })
+      .select("id")
+      .single();
+    if (!(await run(Promise.resolve(insert)))) return;
+    setName("");
+    setResponsible("");
+    setFrequency("");
+    await findTips(insert.data!.id);
   }
 
   if (selected) {
     const { plant, nextDate } = selected;
     const history = waterings.filter((w) => w.plant_id === plant.id);
-    const who = (id: string | null) => members.find((m) => m.user_id === id)?.display_name ?? "—";
+    const who = (id: string | null) => memberName(id) ?? "—";
 
     return (
       <Stack gap="4">
-        <Button variant="ghost" alignSelf="flex-start" onClick={() => setSelectedId(null)}>
+        <Button variant="ghost" alignSelf="flex-start" onClick={() => {
+            setSelectedId(null);
+            setNotice(null);
+          }}>
           ‹ Plantas
         </Button>
-        <PlantRow status={selected} today={today} onWater={() => onWater(plant.id)} />
+        <PlantRow
+          status={selected}
+          today={today}
+          responsible={memberName(plant.responsible_id)}
+          onWater={() => onWater(plant.id)}
+        />
+        <Select
+          label="Responsable"
+          value={plant.responsible_id ?? ""}
+          options={memberOptions}
+          onChange={(id) =>
+            void run(supabase!.from("plants").update({ responsible_id: id || null }).eq("id", plant.id))
+          }
+        />
         <Text>Próximo riego: {formatDate(nextDate)}</Text>
+        <Heading size="sm">Consejos</Heading>
+        {plant.care_tips && <Text whiteSpace="pre-line">{plant.care_tips}</Text>}
+        {notice && <Text color="fg.muted">{notice}</Text>}
+        <Button variant="subtle" loading={searching === plant.id} onClick={() => void findTips(plant.id)}>
+          {plant.care_tips ? "Actualizar consejos" : "Buscar consejos"}
+        </Button>
         <Heading size="sm">Historial</Heading>
         <Stack gap="1">
           {history.length === 0 && <Text color="fg.muted">Sin riegos registrados.</Text>}
@@ -84,12 +122,16 @@ export function Plants({ statuses, waterings, members, today, run, onWater }: Pr
   return (
     <Stack gap="4">
       <Heading size="lg">Plantas</Heading>
+      {statuses.length > 0 && <WeekCalendar days={weekSchedule(statuses, today)} />}
+      {searching && <Text color="fg.muted">Buscando consejos…</Text>}
+      {notice && <Text color="fg.muted">{notice}</Text>}
       <Stack gap="0">
         {statuses.map((status) => (
           <PlantRow
             key={status.plant.id}
             status={status}
             today={today}
+            responsible={memberName(status.plant.responsible_id)}
             onWater={() => onWater(status.plant.id)}
             onOpen={() => setSelectedId(status.plant.id)}
           />
@@ -100,7 +142,7 @@ export function Plants({ statuses, waterings, members, today, run, onWater }: Pr
         <Stack gap="2">
           <Heading size="sm">Nueva planta</Heading>
           <Input placeholder="Nombre" aria-label="Nombre" required value={name} onChange={(e) => setName(e.target.value)} />
-          <Input placeholder="Ubicación (opcional)" aria-label="Ubicación" value={location} onChange={(e) => setLocation(e.target.value)} />
+          <Select label="Responsable" value={responsible} options={memberOptions} onChange={setResponsible} />
           <Input
             type="number"
             min="1"
@@ -111,7 +153,9 @@ export function Plants({ statuses, waterings, members, today, run, onWater }: Pr
             value={frequency}
             onChange={(e) => setFrequency(e.target.value)}
           />
-          <Button type="submit">Agregar planta</Button>
+          <Button type="submit" disabled={!responsible}>
+            Agregar planta
+          </Button>
         </Stack>
       </form>
     </Stack>

@@ -1,52 +1,101 @@
-import { Button, Heading, Input, Link, Stack, Text } from "@chakra-ui/react";
+import { Box, Button, Center, Checkbox, Heading, HStack, IconButton, Image, Input, Link, SimpleGrid, Stack, Text } from "@chakra-ui/react";
 import { type FormEvent, useState } from "react";
-import { Item } from "../components/Item";
+import { LuGift, LuTrash2 } from "react-icons/lu";
 import { supabase } from "../lib/supabase";
 import type { WishlistItem } from "../lib/types";
-import type { Run } from "../lib/useHouseData";
+import type { Invoke, Run } from "../lib/useHouseData";
 
-export function Wishlist({ items, run }: { items: WishlistItem[]; run: Run }) {
+export function Wishlist({ items, run, invoke }: { items: WishlistItem[]; run: Run; invoke: Invoke }) {
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const [link, setLink] = useState("");
+  const [busy, setBusy] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const table = () => supabase!.from("wishlist_items");
+
+  async function findPhoto(itemId: string) {
+    setBusy(itemId);
+    setNotice(await invoke("link-preview", { itemId }));
+    setBusy(null);
+  }
 
   async function add(event: FormEvent) {
     event.preventDefault();
     if (!name.trim()) return;
-    const ok = await run(
-      table().insert({
-        name: name.trim(),
-        estimated_price: price ? Number(price) : null,
-        link: link.trim() || null,
-      }),
-    );
-    if (ok) {
-      setName("");
-      setPrice("");
-      setLink("");
-    }
+    const insert = await table()
+      .insert({ name: name.trim(), estimated_price: price ? Number(price) : null, link: link.trim() || null })
+      .select("id")
+      .single();
+    // run() refresca la lista y muestra el error si el insert falló.
+    if (!(await run(Promise.resolve(insert)))) return;
+    setName("");
+    setPrice("");
+    setLink("");
+    if (link.trim()) await findPhoto(insert.data!.id);
   }
 
-  const row = (item: WishlistItem) => (
-    <Item
-      key={item.id}
-      checked={item.bought}
-      label={item.name}
-      detail={
-        <Text textStyle="sm" color="fg.muted" ps="7">
-          {item.estimated_price !== null && `$ ${Number(item.estimated_price).toLocaleString("es-AR")} `}
-          {item.link && (
-            <Link href={item.link} target="_blank" rel="noreferrer">
-              Ver link
-            </Link>
+  const card = (item: WishlistItem) => {
+    const photo = item.image_url ? (
+      <Image
+        src={item.image_url}
+        alt={item.name}
+        referrerPolicy="no-referrer"
+        aspectRatio={1}
+        objectFit="contain"
+        w="full"
+        bg="white"
+      />
+    ) : (
+      <Center aspectRatio={1} bg="bg.muted" color="fg.muted" fontSize="4xl">
+        <LuGift />
+      </Center>
+    );
+    return (
+      <Box key={item.id} borderWidth="1px" borderRadius="lg" overflow="hidden" opacity={item.bought ? 0.6 : 1}>
+        {item.link ? (
+          <Link href={item.link} target="_blank" rel="noreferrer" display="block" aria-label={`Ver ${item.name}`}>
+            {photo}
+          </Link>
+        ) : (
+          photo
+        )}
+        <Stack p="2" gap="1">
+          <Text fontWeight="medium" lineClamp="2">
+            {item.name}
+          </Text>
+          {item.estimated_price !== null && (
+            <Text textStyle="sm" color="fg.muted">
+              $ {Number(item.estimated_price).toLocaleString("es-AR")}
+            </Text>
           )}
-        </Text>
-      }
-      onToggle={(bought) => void run(table().update({ bought }).eq("id", item.id))}
-      onDelete={() => void run(table().delete().eq("id", item.id))}
-    />
-  );
+          {item.link && !item.image_url && (
+            <Button size="xs" variant="subtle" loading={busy === item.id} onClick={() => void findPhoto(item.id)}>
+              Buscar foto
+            </Button>
+          )}
+          <HStack justify="space-between">
+            <Checkbox.Root
+              size="sm"
+              checked={item.bought}
+              onCheckedChange={(e) => void run(table().update({ bought: e.checked === true }).eq("id", item.id))}
+            >
+              <Checkbox.HiddenInput />
+              <Checkbox.Control />
+              <Checkbox.Label>Comprado</Checkbox.Label>
+            </Checkbox.Root>
+            <IconButton
+              aria-label={`Borrar ${item.name}`}
+              size="xs"
+              variant="ghost"
+              onClick={() => void run(table().delete().eq("id", item.id))}
+            >
+              <LuTrash2 />
+            </IconButton>
+          </HStack>
+        </Stack>
+      </Box>
+    );
+  };
 
   const pending = items.filter((i) => !i.bought);
   const bought = items.filter((i) => i.bought);
@@ -77,14 +126,17 @@ export function Wishlist({ items, run }: { items: WishlistItem[]; run: Run }) {
           <Button type="submit">Agregar</Button>
         </Stack>
       </form>
-      <Stack gap="0">
-        {pending.map(row)}
-        {pending.length === 0 && <Text color="fg.muted">Todavía no hay nada anotado.</Text>}
-      </Stack>
+      {notice && <Text color="fg.muted">{notice}</Text>}
+      {pending.length === 0 && <Text color="fg.muted">Todavía no hay nada anotado.</Text>}
+      <SimpleGrid columns={2} gap="3">
+        {pending.map(card)}
+      </SimpleGrid>
       {bought.length > 0 && (
-        <Stack gap="0">
+        <Stack gap="2">
           <Heading size="sm">Comprados ({bought.length})</Heading>
-          {bought.map(row)}
+          <SimpleGrid columns={2} gap="3">
+            {bought.map(card)}
+          </SimpleGrid>
         </Stack>
       )}
     </Stack>

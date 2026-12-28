@@ -1,16 +1,18 @@
 import { Button, Heading, Stack, Text } from "@chakra-ui/react";
 import { PlantRow } from "../components/PlantRow";
+import type { Member } from "../lib/types";
 import type { PlantStatus } from "../lib/watering";
 
 type Props = {
   due: PlantStatus[];
+  members: Member[];
   pendingShopping: number;
   today: string;
   onWater: (plantId: string) => void;
   onGoShopping: () => void;
 };
 
-export function Today({ due, pendingShopping, today, onWater, onGoShopping }: Props) {
+export function Today({ due, members, pendingShopping, today, onWater, onGoShopping }: Props) {
   return (
     <Stack gap="4">
       <Heading size="lg">Para hoy</Heading>
@@ -19,7 +21,13 @@ export function Today({ due, pendingShopping, today, onWater, onGoShopping }: Pr
         <Stack gap="0">
           <Heading size="sm">Regar</Heading>
           {due.map((status) => (
-            <PlantRow key={status.plant.id} status={status} today={today} onWater={() => onWater(status.plant.id)} />
+            <PlantRow
+              key={status.plant.id}
+              status={status}
+              today={today}
+              responsible={members.find((m) => m.user_id === status.plant.responsible_id)?.display_name}
+              onWater={() => onWater(status.plant.id)}
+            />
           ))}
         </Stack>
       )}

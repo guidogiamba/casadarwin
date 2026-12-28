@@ -70,7 +70,20 @@ export function useHouseData() {
     [reload],
   );
 
-  return { data, loading, error, run };
+  /** Llama a una Edge Function; devuelve el mensaje de error, o null si salió bien. */
+  const invoke = useCallback(
+    async (name: string, body: Record<string, string>) => {
+      const { error } = await supabase!.functions.invoke(name, { body });
+      await reload();
+      if (!error) return null;
+      const detail = await (error as { context?: Response }).context?.json?.().catch(() => null);
+      return (detail?.error as string | undefined) ?? "No se pudo completar. Probá de nuevo.";
+    },
+    [reload],
+  );
+
+  return { data, loading, error, run, invoke };
 }
 
 export type Run = ReturnType<typeof useHouseData>["run"];
+export type Invoke = ReturnType<typeof useHouseData>["invoke"];

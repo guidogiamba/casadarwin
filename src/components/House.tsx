@@ -17,7 +17,7 @@ const tabs = [
 ] as const;
 
 export function House({ userId }: { userId: string }) {
-  const { data, loading, error, run } = useHouseData();
+  const { data, loading, error, run, invoke } = useHouseData();
   const [tab, setTab] = useState<string>("today");
 
   if (loading) {
@@ -56,6 +56,7 @@ export function House({ userId }: { userId: string }) {
         <Tabs.Content value="today">
           <Today
             due={due}
+            members={data.members}
             pendingShopping={data.shopping.filter((i) => !i.bought).length}
             today={today}
             onWater={water}
@@ -66,7 +67,7 @@ export function House({ userId }: { userId: string }) {
           <Shopping items={data.shopping} run={run} />
         </Tabs.Content>
         <Tabs.Content value="wishlist">
-          <Wishlist items={data.wishlist} run={run} />
+          <Wishlist items={data.wishlist} run={run} invoke={invoke} />
         </Tabs.Content>
         <Tabs.Content value="plants">
           <Plants
@@ -75,6 +76,7 @@ export function House({ userId }: { userId: string }) {
             members={data.members}
             today={today}
             run={run}
+            invoke={invoke}
             onWater={water}
           />
         </Tabs.Content>

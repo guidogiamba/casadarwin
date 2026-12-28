@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { Plant, Watering } from "./types";
-import { addDays, plantStatuses, statusLabel, toDateString } from "./watering";
+import { addDays, plantStatuses, statusLabel, weekSchedule, toDateString } from "./watering";
 
 const plant = (id: string, frequency_days: number): Plant => ({
   id,
   name: id,
-  location: null,
+  responsible_id: null,
+  care_tips: null,
   frequency_days,
   created_at: "",
 });
@@ -41,5 +42,17 @@ describe("watering", () => {
 
   it("arma la etiqueta", () => {
     expect([-2, 0, 3].map(statusLabel)).toEqual(["Atrasada 2d", "Hoy", "En 3d"]);
+  });
+
+  it("proyecta los riegos de los próximos 7 días", () => {
+    const statuses = plantStatuses(
+      [plant("potus", 3), plant("cactus", 20)],
+      [watering("potus", "2026-12-20"), watering("cactus", "2026-12-28")],
+      "2026-12-28",
+    );
+    const week = weekSchedule(statuses, "2026-12-28");
+    expect(week.map((d) => d.date)).toHaveLength(7);
+    expect(week[6].date).toBe("2027-01-03");
+    expect(week.map((d) => d.plants.map((p) => p.id).join())).toEqual(["potus", "", "", "potus", "", "", "potus"]);
   });
 });

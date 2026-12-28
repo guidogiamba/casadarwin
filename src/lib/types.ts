@@ -1,9 +1,12 @@
 export type Member = { user_id: string; display_name: string };
 
+export type Category = "butcher" | "greengrocer" | "general" | "none";
+
 export type ShoppingItem = {
   id: string;
   name: string;
   quantity: number;
+  category: Category;
   bought: boolean;
   created_at: string;
 };
@@ -13,6 +16,7 @@ export type WishlistItem = {
   name: string;
   estimated_price: number | null;
   link: string | null;
+  image_url: string | null;
   bought: boolean;
   created_at: string;
 };
@@ -20,7 +24,8 @@ export type WishlistItem = {
 export type Plant = {
   id: string;
   name: string;
-  location: string | null;
+  responsible_id: string | null;
+  care_tips: string | null;
   frequency_days: number;
   created_at: string;
 };

@@ -86,7 +86,7 @@ Cosas más caras o que nos gustaría comprar. Lista separada del súper.
 +------------------------------+
 | <  Potus                     |
 +------------------------------+
-| Ubicación: living            |
+| Responsable: usuario A       |
 | Frecuencia: cada 5 días      |
 | Próximo riego: 30/12         |
 |              [ Regué hoy ]   |
@@ -112,9 +112,9 @@ Cosas más caras o que nos gustaría comprar. Lista separada del súper.
 
 | Entidad | Campos principales |
 |---|---|
-| `shopping_items` | nombre, cantidad, comprado, agregado por |
-| `wishlist_items` | nombre, precio estimado, link, comprado, agregado por |
-| `plants` | nombre, ubicación, frecuencia en días |
+| `shopping_items` | nombre, cantidad, categoría, comprado, agregado por |
+| `wishlist_items` | nombre, precio estimado, link, foto, comprado, agregado por |
+| `plants` | nombre, responsable, frecuencia en días, consejos |
 | `waterings` | planta, fecha, regada por |
 
 Las notificaciones se calculan a partir del último riego y la frecuencia, sin tabla propia.

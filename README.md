@@ -30,6 +30,11 @@ npm run dev
 
 `npm test` corre los tests y `npm run build` chequea tipos y genera `dist/`.
 
+## Edge Functions
+
+- `link-preview`: busca la foto del artículo a partir del link.
+- `plant-care`: busca consejos de cuidado con la API de Claude y web search. Necesita el secret `ANTHROPIC_API_KEY` (Edge Functions → Secrets); tiene costo por uso.
+
 ## Configurar Supabase
 
 El esquema está en `supabase/migrations/`.

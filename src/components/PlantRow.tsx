@@ -4,11 +4,12 @@ import { statusLabel, type PlantStatus } from "../lib/watering";
 type Props = {
   status: PlantStatus;
   today: string;
+  responsible?: string;
   onWater: () => void;
   onOpen?: () => void;
 };
 
-export function PlantRow({ status, today, onWater, onOpen }: Props) {
+export function PlantRow({ status, today, responsible, onWater, onOpen }: Props) {
   const { plant, daysLeft, lastWatered } = status;
   const palette = daysLeft < 0 ? "red" : daysLeft === 0 ? "orange" : "gray";
   const wateredToday = lastWatered === today;
@@ -27,7 +28,7 @@ export function PlantRow({ status, today, onWater, onOpen }: Props) {
           <Badge colorPalette={palette}>{statusLabel(daysLeft)}</Badge>
         </HStack>
         <Text textStyle="sm" color="fg.muted">
-          Cada {plant.frequency_days} días{plant.location ? ` · ${plant.location}` : ""}
+          Cada {plant.frequency_days} días{responsible ? ` · ${responsible}` : ""}
         </Text>
       </Box>
       <Button size="sm" variant="outline" disabled={wateredToday} onClick={onWater}>

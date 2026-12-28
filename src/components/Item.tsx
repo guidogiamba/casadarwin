@@ -8,12 +8,13 @@ type Props = {
   detail?: ReactNode;
   onToggle: (checked: boolean) => void;
   onDelete: () => void;
+  extra?: ReactNode;
 };
 
-export function Item({ checked, label, detail, onToggle, onDelete }: Props) {
+export function Item({ checked, label, detail, onToggle, onDelete, extra }: Props) {
   return (
     <HStack justify="space-between" py="2" borderBottomWidth="1px">
-      <Box minW="0">
+      <Box minW="0" flex="1">
         <Checkbox.Root checked={checked} onCheckedChange={(e) => onToggle(e.checked === true)}>
           <Checkbox.HiddenInput />
           <Checkbox.Control />
@@ -21,6 +22,7 @@ export function Item({ checked, label, detail, onToggle, onDelete }: Props) {
         </Checkbox.Root>
         {detail}
       </Box>
+      {extra}
       <IconButton aria-label={`Borrar ${label}`} size="sm" variant="ghost" onClick={onDelete}>
         <LuTrash2 />
       </IconButton>

@@ -50,3 +50,23 @@ export function formatDate(value: string): string {
   const [, month, day] = value.split("-");
   return `${day}/${month}`;
 }
+
+export type DaySchedule = { date: string; plants: Plant[] };
+
+/** Riegos previstos para los próximos 7 días, suponiendo que se riega el día que toca. */
+export function weekSchedule(statuses: PlantStatus[], today: string): DaySchedule[] {
+  const days = Array.from({ length: 7 }, (_, i) => ({ date: addDays(today, i), plants: [] as Plant[] }));
+  for (const { plant, nextDate } of statuses) {
+    // Lo atrasado se acumula en hoy.
+    let date = nextDate < today ? today : nextDate;
+    while (date <= days[6].date) {
+      days.find((d) => d.date === date)!.plants.push(plant);
+      date = addDays(date, plant.frequency_days);
+    }
+  }
+  return days;
+}
+
+export function weekdayLabel(value: string): string {
+  return ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"][new Date(toUtc(value)).getUTCDay()];
+}
