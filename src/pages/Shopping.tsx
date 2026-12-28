@@ -1,6 +1,7 @@
-import { Box, Button, Checkbox, Heading, HStack, IconButton, Input, Menu, Portal, Stack, Text } from "@chakra-ui/react";
+import { Box, Button, Checkbox, Heading, HStack, IconButton, Input, Menu, Portal, Separator, Stack, Text } from "@chakra-ui/react";
 import { type FormEvent, useState } from "react";
 import { LuEllipsisVertical } from "react-icons/lu";
+import { BottomSheet } from "../components/BottomSheet";
 import { Select } from "../components/Select";
 import { supabase } from "../lib/supabase";
 import type { Category, ShoppingItem } from "../lib/types";
@@ -27,13 +28,17 @@ export function Shopping({ items, run }: { items: ShoppingItem[]; run: Run }) {
   const [category, setCategory] = useState<string>("none");
   const [editing, setEditing] = useState<string | null>(null);
   const [showBought, setShowBought] = useState(() => localStorage.getItem(SHOW_BOUGHT) === "yes");
+  const [adding, setAdding] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
   const table = () => supabase!.from("shopping_items");
 
   async function add(event: FormEvent) {
     event.preventDefault();
     if (!name.trim()) return;
     const ok = await run(table().insert({ name: name.trim(), quantity: Number(quantity) || 1, category }));
+    setSaveFailed(!ok);
     if (ok) {
+      setAdding(false);
       setName("");
       setQuantity("1");
     }
@@ -106,23 +111,7 @@ export function Shopping({ items, run }: { items: ShoppingItem[]; run: Run }) {
   return (
     <Stack gap="4">
       <Heading size="lg">Súper</Heading>
-      <form onSubmit={add}>
-        <Stack gap="2">
-          <Select label="Categoría" value={category} options={options} onChange={setCategory} />
-          <HStack>
-            <Input placeholder="Agregar item" aria-label="Item" value={name} onChange={(e) => setName(e.target.value)} />
-            <Input
-              type="number"
-              min="1"
-              w="20"
-              aria-label="Cantidad"
-              value={quantity}
-              onChange={(e) => setQuantity(e.target.value)}
-            />
-            <Button type="submit">Sumar</Button>
-          </HStack>
-        </Stack>
-      </form>
+      <Separator />
       <Stack gap="0">
         {categories.map((c) => {
           const group = pending.filter((i) => i.category === c.value);
@@ -137,6 +126,23 @@ export function Shopping({ items, run }: { items: ShoppingItem[]; run: Run }) {
         })}
         {pending.length === 0 && <Text color="fg.muted">La lista está vacía.</Text>}
       </Stack>
+      <BottomSheet title="Nueva cosa" trigger="+ Nueva cosa" open={adding} onOpenChange={setAdding}>
+        <form onSubmit={add}>
+          <Stack gap="3">
+            <Input placeholder="Qué falta" aria-label="Item" required value={name} onChange={(e) => setName(e.target.value)} />
+            <Select label="Categoría" value={category} options={options} onChange={setCategory} />
+            <Input
+              type="number"
+              min="1"
+              aria-label="Cantidad"
+              value={quantity}
+              onChange={(e) => setQuantity(e.target.value)}
+            />
+            {saveFailed && <Text color="fg.error">No se pudo guardar. Probá de nuevo.</Text>}
+            <Button type="submit">Sumar</Button>
+          </Stack>
+        </form>
+      </BottomSheet>
       {bought.length > 0 && (
         <Stack gap="0">
           <Button variant="ghost" alignSelf="flex-start" aria-expanded={showBought} onClick={toggleBought}>

@@ -1,0 +1,34 @@
+import { Button, CloseButton, Drawer, Portal } from "@chakra-ui/react";
+import type { ReactNode } from "react";
+
+type Props = {
+  title: string;
+  trigger: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  children: ReactNode;
+};
+
+export function BottomSheet({ title, trigger, open, onOpenChange, children }: Props) {
+  return (
+    <Drawer.Root placement="bottom" open={open} onOpenChange={(e) => onOpenChange(e.open)}>
+      <Drawer.Trigger asChild>
+        <Button>{trigger}</Button>
+      </Drawer.Trigger>
+      <Portal>
+        <Drawer.Backdrop />
+        <Drawer.Positioner>
+          <Drawer.Content bg="bg.panel" borderTopRadius="2xl" maxH="90dvh">
+            <Drawer.Header>
+              <Drawer.Title>{title}</Drawer.Title>
+            </Drawer.Header>
+            <Drawer.Body pb="calc(1.5rem + env(safe-area-inset-bottom))">{children}</Drawer.Body>
+            <Drawer.CloseTrigger asChild>
+              <CloseButton size="sm" />
+            </Drawer.CloseTrigger>
+          </Drawer.Content>
+        </Drawer.Positioner>
+      </Portal>
+    </Drawer.Root>
+  );
+}

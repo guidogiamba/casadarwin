@@ -13,8 +13,8 @@ import { Notifications } from "./Notifications";
 
 const tabs = [
   ["today", "Casa", LuHouse],
-  ["plants", "Plantas", LuSprout],
   ["shopping", "Súper", LuShoppingCart],
+  ["plants", "Plantas", LuSprout],
   ["wishlist", "Compras", LuShoppingBag],
 ] as const;
 

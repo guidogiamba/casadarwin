@@ -1,5 +1,6 @@
-import { Button, CloseButton, Drawer, Heading, HStack, Input, Portal, Separator, Stack, Text } from "@chakra-ui/react";
+import { Button, Heading, HStack, Input, Separator, Stack, Text } from "@chakra-ui/react";
 import { type FormEvent, useState } from "react";
+import { BottomSheet } from "../components/BottomSheet";
 import { PlantRow } from "../components/PlantRow";
 import { Select } from "../components/Select";
 import { WeekCalendar } from "../components/WeekCalendar";
@@ -149,18 +150,7 @@ export function Plants({ statuses, waterings, members, today, run, invoke, onWat
         ))}
         {statuses.length === 0 && <Text color="fg.muted">Todavía no hay plantas.</Text>}
       </Stack>
-      <Drawer.Root placement="bottom" open={adding} onOpenChange={(e) => setAdding(e.open)}>
-        <Drawer.Trigger asChild>
-          <Button>+ Nueva planta</Button>
-        </Drawer.Trigger>
-        <Portal>
-          <Drawer.Backdrop />
-          <Drawer.Positioner>
-            <Drawer.Content bg="bg.panel" borderTopRadius="2xl" maxH="90dvh">
-              <Drawer.Header>
-                <Drawer.Title>Nueva planta</Drawer.Title>
-              </Drawer.Header>
-              <Drawer.Body pb="calc(1.5rem + env(safe-area-inset-bottom))">
+      <BottomSheet title="Nueva planta" trigger="+ Nueva planta" open={adding} onOpenChange={setAdding}>
                 <form onSubmit={add}>
                   <Stack gap="3">
                     <Input placeholder="Nombre" aria-label="Nombre" required value={name} onChange={(e) => setName(e.target.value)} />
@@ -181,14 +171,7 @@ export function Plants({ statuses, waterings, members, today, run, invoke, onWat
                     </Button>
                   </Stack>
                 </form>
-              </Drawer.Body>
-              <Drawer.CloseTrigger asChild>
-                <CloseButton size="sm" />
-              </Drawer.CloseTrigger>
-            </Drawer.Content>
-          </Drawer.Positioner>
-        </Portal>
-      </Drawer.Root>
+      </BottomSheet>
     </Stack>
   );
 }
