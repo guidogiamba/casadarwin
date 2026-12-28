@@ -4,11 +4,21 @@ import { BottomSheet } from "../components/BottomSheet";
 import { PhotoPicker } from "../components/PhotoPicker";
 import { PlantCare } from "../components/PlantCare";
 import { PlantRow } from "../components/PlantRow";
+import { SectionTitle } from "../components/SectionTitle";
 import { Select } from "../components/Select";
 import { WeekCalendar } from "../components/WeekCalendar";
 import type { Member, Watering } from "../lib/types";
 import type { Invoke, Write } from "../lib/useHouseData";
 import { formatDate, weekSchedule, type PlantStatus } from "../lib/watering";
+
+const places = [
+  { value: "outdoor", title: "☀️ Exterior", tint: "#F3E3C3" },
+  { value: "indoor", title: "🏠 Interior", tint: "#E6E9DA" },
+];
+const placeOptions = [
+  { value: "indoor", label: "Interior" },
+  { value: "outdoor", label: "Exterior" },
+];
 
 type Props = {
   statuses: PlantStatus[];
@@ -30,6 +40,7 @@ export function Plants({ statuses, waterings, members, today, write, invoke, onW
   const [saveFailed, setSaveFailed] = useState(false);
   const [frequency, setFrequency] = useState("");
   const [photo, setPhoto] = useState<string | null>(null);
+  const [place, setPlace] = useState("indoor");
   const selected = statuses.find((s) => s.plant.id === selectedId);
 
   const memberName = (id: string | null) => members.find((m) => m.user_id === id)?.display_name;
@@ -48,13 +59,14 @@ export function Plants({ statuses, waterings, members, today, write, invoke, onW
   async function add(event: FormEvent) {
     event.preventDefault();
     if (!name.trim() || !frequency || !responsible) return;
-    const plant = { id: crypto.randomUUID(), name: name.trim(), responsible_id: responsible, frequency_days: Number(frequency), image_url: photo };
+    const plant = { id: crypto.randomUUID(), name: name.trim(), responsible_id: responsible, frequency_days: Number(frequency), image_url: photo, outdoor: place === "outdoor" };
     setSaveFailed(false);
     setAdding(false);
     setName("");
     setResponsible("");
     setFrequency("");
     setPhoto(null);
+    setPlace("indoor");
     if (await write({ table: "plants", op: "insert", rows: [plant] })) return findTips(plant.id);
     setSaveFailed(true);
     setAdding(true);
@@ -62,6 +74,7 @@ export function Plants({ statuses, waterings, members, today, write, invoke, onW
     setResponsible(plant.responsible_id);
     setFrequency(String(plant.frequency_days));
     setPhoto(plant.image_url);
+    setPlace(plant.outdoor ? "outdoor" : "indoor");
   }
 
   if (selected) {
@@ -84,6 +97,14 @@ export function Plants({ statuses, waterings, members, today, write, invoke, onW
           onWater={() => onWater(plant.id)}
         />
         <PlantCare key={plant.id} plant={plant} write={write} />
+        <Select
+          label="Lugar"
+          value={plant.outdoor ? "outdoor" : "indoor"}
+          options={placeOptions}
+          onChange={(value) =>
+            void write({ table: "plants", op: "update", match: { id: plant.id }, values: { outdoor: value === "outdoor" } })
+          }
+        />
         <Select
           label="Responsable"
           value={plant.responsible_id ?? ""}
@@ -141,24 +162,33 @@ export function Plants({ statuses, waterings, members, today, write, invoke, onW
       )}
       {searching && <Text color="fg.muted">Buscando consejos…</Text>}
       {notice && <Text color="fg.muted">{notice}</Text>}
-      <Stack gap="0">
-        {statuses.map((status) => (
-          <PlantRow
-            key={status.plant.id}
-            status={status}
-            today={today}
-            members={members}
-            onWater={() => onWater(status.plant.id)}
-            onOpen={() => setSelectedId(status.plant.id)}
-          />
-        ))}
-        {statuses.length === 0 && <Text color="fg.muted">Todavía no hay plantas.</Text>}
-      </Stack>
+      {places.map(({ value, title, tint }) => {
+        const group = statuses.filter((s) => s.plant.outdoor === (value === "outdoor"));
+        return (
+          group.length > 0 && (
+            <Stack key={value} gap="0" pb="3">
+              <SectionTitle tint={tint}>{`${title} (${group.length})`}</SectionTitle>
+              {group.map((status) => (
+                <PlantRow
+                  key={status.plant.id}
+                  status={status}
+                  today={today}
+                  members={members}
+                  onWater={() => onWater(status.plant.id)}
+                  onOpen={() => setSelectedId(status.plant.id)}
+                />
+              ))}
+            </Stack>
+          )
+        );
+      })}
+      {statuses.length === 0 && <Text color="fg.muted">Todavía no hay plantas.</Text>}
       <BottomSheet title="Agregar planta" trigger="Agregar planta" open={adding} onOpenChange={setAdding}>
                 <form onSubmit={(e) => void add(e)}>
                   <Stack gap="3">
                     <Input placeholder="Nombre" aria-label="Nombre" required value={name} onChange={(e) => setName(e.target.value)} />
                     <Select label="Responsable" value={responsible} options={memberOptions} onChange={setResponsible} />
+                    <Select label="Lugar" value={place} options={placeOptions} onChange={setPlace} />
                     <Input
                       type="number"
                       min="1"

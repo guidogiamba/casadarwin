@@ -71,12 +71,16 @@ export const plantIcons: Record<string, string> = {
     line("M22 38C22 30 18 26 16 22", M, 2) + line("M26 38C27 26 30 22 31 18", M, 2) +
     path("M31 2c9 5 11 16 5 23l-5-6-6 5c-6-8-2-18 6-22z", D) + line("M31 19V7", L, 1.4) +
     path("M9 12c9-2 16 3 17 12l-8-1-3 9C8 28 6 19 9 12z", M) + line("M18 23L11 15", L, 1.4),
+  jazmin:
+    line("M24 38C20 28 28 22 22 12", M, 2) + leaf(15, 30, 8, 3.2, 25, D) + leaf(33, 27, 8, 3.2, -30, D) + leaf(15, 20, 7, 3, -25, M) +
+    [[22, 10], [33, 16], [13, 12], [28, 22]].map(([x, y]) => [0, 72, 144, 216, 288].map((a) => `<ellipse cx="${x}" cy="${y! - 2.8}" rx="1.5" ry="2.8" fill="#FFFDF9" stroke="${M}" stroke-width=".4" transform="rotate(${a} ${x} ${y})"/>`).join("") + dot(x!, y!, 1.1, "#E0B84C")).join(""),
   generica: line("M24 38V18", D, 2.4) + leaf(16, 18, 9, 5, 35, M) + leaf(32, 14, 9, 5, -35, D),
 };
 
 /** Lo más específico va primero. */
 const rules: [RegExp, keyof typeof plantIcons][] = [
-  [/hardenbergia|enredadera/, "hardenbergia"],
+  [/jazmin chino/, "jazmin"],
+  [/hardenbergia|enredadera|jazmin/, "hardenbergia"],
   [/cuphea.*blanc/, "cupheaBlanca"],
   [/cuphea/, "cupheaRosa"],
   [/lavanda/, "lavanda"],
