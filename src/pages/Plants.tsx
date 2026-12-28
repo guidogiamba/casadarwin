@@ -1,6 +1,8 @@
-import { Button, Heading, HStack, Input, Separator, Stack, Text } from "@chakra-ui/react";
+import { Button, Heading, HStack, Image, Input, Separator, Stack, Text } from "@chakra-ui/react";
 import { type FormEvent, useState } from "react";
 import { BottomSheet } from "../components/BottomSheet";
+import { PhotoPicker } from "../components/PhotoPicker";
+import { PlantCare } from "../components/PlantCare";
 import { PlantRow } from "../components/PlantRow";
 import { Select } from "../components/Select";
 import { WeekCalendar } from "../components/WeekCalendar";
@@ -27,6 +29,7 @@ export function Plants({ statuses, waterings, members, today, write, invoke, onW
   const [adding, setAdding] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
   const [frequency, setFrequency] = useState("");
+  const [photo, setPhoto] = useState<string | null>(null);
   const selected = statuses.find((s) => s.plant.id === selectedId);
 
   const memberName = (id: string | null) => members.find((m) => m.user_id === id)?.display_name;
@@ -45,18 +48,20 @@ export function Plants({ statuses, waterings, members, today, write, invoke, onW
   async function add(event: FormEvent) {
     event.preventDefault();
     if (!name.trim() || !frequency || !responsible) return;
-    const plant = { id: crypto.randomUUID(), name: name.trim(), responsible_id: responsible, frequency_days: Number(frequency) };
+    const plant = { id: crypto.randomUUID(), name: name.trim(), responsible_id: responsible, frequency_days: Number(frequency), image_url: photo };
     setSaveFailed(false);
     setAdding(false);
     setName("");
     setResponsible("");
     setFrequency("");
+    setPhoto(null);
     if (await write({ table: "plants", op: "insert", rows: [plant] })) return findTips(plant.id);
     setSaveFailed(true);
     setAdding(true);
     setName(plant.name);
     setResponsible(plant.responsible_id);
     setFrequency(String(plant.frequency_days));
+    setPhoto(plant.image_url);
   }
 
   if (selected) {
@@ -78,6 +83,7 @@ export function Plants({ statuses, waterings, members, today, write, invoke, onW
           members={members}
           onWater={() => onWater(plant.id)}
         />
+        <PlantCare key={plant.id} plant={plant} write={write} />
         <Select
           label="Responsable"
           value={plant.responsible_id ?? ""}
@@ -163,6 +169,15 @@ export function Plants({ statuses, waterings, members, today, write, invoke, onW
                       value={frequency}
                       onChange={(e) => setFrequency(e.target.value)}
                     />
+                    <PhotoPicker onPick={setPhoto} />
+                    {photo && (
+                      <HStack>
+                        <Image src={photo} alt="Foto elegida" boxSize="20" objectFit="cover" borderRadius="md" />
+                        <Button type="button" variant="ghost" size="sm" onClick={() => setPhoto(null)}>
+                          Quitar foto
+                        </Button>
+                      </HStack>
+                    )}
                     {saveFailed && <Text color="fg.error">No se pudo guardar. Probá de nuevo.</Text>}
                     <Button type="submit" disabled={!responsible}>
                       Agregar planta

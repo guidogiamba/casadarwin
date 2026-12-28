@@ -6,7 +6,7 @@ const plant = (id: string, frequency_days: number): Plant => ({
   id,
   name: id,
   responsible_id: null,
-  care_tips: null,
+  care_tips: null, image_url: null, notes: null, alert: false,
   frequency_days,
   created_at: "",
 });

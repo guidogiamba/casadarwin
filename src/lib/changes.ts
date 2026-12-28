@@ -41,7 +41,7 @@ export const orders: Partial<Record<Table, { column: string; ascending: boolean 
 const defaults: Partial<Record<Table, Row>> = {
   shopping_items: { quantity: 1, unit: "unit", bought: false, category: "none", recipe_id: null, detail: null },
   wishlist_items: { bought: false, image_url: null, link: null, estimated_price: null },
-  plants: { care_tips: null },
+  plants: { care_tips: null, image_url: null, notes: null, alert: false },
   staples: { quantity: 1, unit: "unit", category: "none" },
 };
 

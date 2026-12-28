@@ -58,6 +58,9 @@ export type Plant = {
   responsible_id: string | null;
   care_tips: string | null;
   frequency_days: number;
+  image_url: string | null;
+  notes: string | null;
+  alert: boolean;
   created_at: string;
 };
 
