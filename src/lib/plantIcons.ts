@@ -74,6 +74,11 @@ export const plantIcons: Record<string, string> = {
   jazmin:
     line("M24 38C20 28 28 22 22 12", M, 2) + leaf(15, 30, 8, 3.2, 25, D) + leaf(33, 27, 8, 3.2, -30, D) + leaf(15, 20, 7, 3, -25, M) +
     [[22, 10], [33, 16], [13, 12], [28, 22]].map(([x, y]) => [0, 72, 144, 216, 288].map((a) => `<ellipse cx="${x}" cy="${y! - 2.8}" rx="1.5" ry="2.8" fill="#FFFDF9" stroke="${M}" stroke-width=".4" transform="rotate(${a} ${x} ${y})"/>`).join("") + dot(x!, y!, 1.1, "#E0B84C")).join(""),
+  potus:
+    line("M24 37C14 36 9 40 8 45", M, 1.6) + line("M24 37C34 36 39 40 40 45", M, 1.6) +
+    [[14, 27, -40], [34, 27, 40], [24, 18, 0], [15, 15, -25], [33, 14, 30], [8, 43, -20], [40, 43, 20]]
+      .map(([x, y, a], i) => `<path d="M${x} ${y! + 7}c-9-4-8-14-3-14 2 0 3 1 3 3 0-2 1-3 3-3 5 0 6 10-3 14z" fill="${i % 2 ? D : M}" transform="rotate(${a} ${x} ${y})"/>`)
+      .join("") + dot(21, 17, 1.6, "#E0D27A") + dot(32, 27, 1.4, "#E0D27A"),
   generica: line("M24 38V18", D, 2.4) + leaf(16, 18, 9, 5, 35, M) + leaf(32, 14, 9, 5, -35, D),
 };
 
@@ -99,6 +104,7 @@ const rules: [RegExp, keyof typeof plantIcons][] = [
   [/dracaena.*chica/, "dracaenaChica"],
   [/dracaena/, "dracaena"],
   [/alocasia|colocasia/, "alocasia"],
+  [/potus|epipremnum/, "potus"],
 ];
 
 export function iconFor(name: string): keyof typeof plantIcons {

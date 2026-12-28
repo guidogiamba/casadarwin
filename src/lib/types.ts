@@ -62,6 +62,7 @@ export type Plant = {
   notes: string | null;
   alert: boolean;
   outdoor: boolean;
+  icon: string | null;
   created_at: string;
 };
 

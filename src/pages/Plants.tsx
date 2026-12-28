@@ -1,6 +1,7 @@
 import { Button, Heading, HStack, Image, Input, Separator, Stack, Text } from "@chakra-ui/react";
 import { type FormEvent, useState } from "react";
 import { BottomSheet } from "../components/BottomSheet";
+import { EditPlant, placeOptions } from "../components/EditPlant";
 import { PhotoPicker } from "../components/PhotoPicker";
 import { PlantCare } from "../components/PlantCare";
 import { PlantRow } from "../components/PlantRow";
@@ -15,11 +16,6 @@ const filters = [
   { value: "outdoor", label: "Exterior" },
   { value: "indoor", label: "Interior" },
 ];
-const placeOptions = [
-  { value: "indoor", label: "Interior" },
-  { value: "outdoor", label: "Exterior" },
-];
-
 type Props = {
   statuses: PlantStatus[];
   waterings: Watering[];
@@ -100,23 +96,8 @@ export function Plants({ statuses, waterings, members, today, write, invoke, onW
           members={members}
           onWater={() => onWater(plant.id)}
         />
+        <EditPlant key={`edit-${plant.id}`} plant={plant} memberOptions={memberOptions} write={write} />
         <PlantCare key={plant.id} plant={plant} write={write} />
-        <Select
-          label="Lugar"
-          value={plant.outdoor ? "outdoor" : "indoor"}
-          options={placeOptions}
-          onChange={(value) =>
-            void write({ table: "plants", op: "update", match: { id: plant.id }, values: { outdoor: value === "outdoor" } })
-          }
-        />
-        <Select
-          label="Responsable"
-          value={plant.responsible_id ?? ""}
-          options={memberOptions}
-          onChange={(id) =>
-            void write({ table: "plants", op: "update", match: { id: plant.id }, values: { responsible_id: id || null } })
-          }
-        />
         <Text>Próximo riego: {formatDate(nextDate)}</Text>
         <Heading size="sm">Consejos</Heading>
         {plant.care_tips && <Text whiteSpace="pre-line">{plant.care_tips}</Text>}

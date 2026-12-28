@@ -10,7 +10,7 @@ describe("iconFor", () => {
   });
 
   it("una planta desconocida usa el brote genérico", () => {
-    expect(iconFor("Potus")).toBe("generica");
-    expect(plantIcons[iconFor("Potus")]).toBeTruthy();
+    expect(iconFor("Helecho")).toBe("generica");
+    expect(plantIcons[iconFor("Helecho")]).toBeTruthy();
   });
 });

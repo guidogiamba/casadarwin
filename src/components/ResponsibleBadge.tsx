@@ -2,14 +2,15 @@ import { Badge } from "@chakra-ui/react";
 import { LuUser } from "react-icons/lu";
 import type { Member } from "../lib/types";
 
-// Un color por persona (según el orden alfabético), sin usar el rosa de lo pendiente.
-const palettes = ["sofa", "wood"];
+const colors: Record<string, { bg: string; color: string }> = {
+  Guido: { bg: "#F4BCCB", color: "#6E1F3A" },
+  Luciana: { bg: "#BCD3EE", color: "#1D3B63" },
+};
 
 export function ResponsibleBadge({ members, id }: { members: Member[]; id: string | null }) {
-  const sorted = [...members].sort((a, b) => a.display_name.localeCompare(b.display_name));
-  const index = sorted.findIndex((m) => m.user_id === id);
+  const name = members.find((m) => m.user_id === id)?.display_name;
 
-  if (index < 0) {
+  if (!name) {
     return (
       <Badge size="md" variant="outline">
         Sin responsable
@@ -17,9 +18,9 @@ export function ResponsibleBadge({ members, id }: { members: Member[]; id: strin
     );
   }
   return (
-    <Badge size="md" variant="solid" colorPalette={palettes[index % palettes.length]} borderRadius="full" px="2.5">
+    <Badge size="md" {...(colors[name] ?? { bg: "sofa.200", color: "sofa.900" })} borderRadius="full" px="2.5">
       <LuUser />
-      {sorted[index].display_name}
+      {name}
     </Badge>
   );
 }

@@ -20,7 +20,7 @@ export function PlantRow({ status, today, members, onWater, onOpen }: Props) {
 
   return (
     <HStack justify="space-between" py="3" borderBottomWidth="1px">
-      {onOpen && <PlantIcon name={plant.name} onClick={onOpen} />}
+      {onOpen && <PlantIcon name={plant.name} icon={plant.icon} onClick={onOpen} />}
       <Box
         as={onOpen ? "button" : "div"}
         textAlign="start"
