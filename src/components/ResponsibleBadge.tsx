@@ -3,8 +3,8 @@ import { LuUser } from "react-icons/lu";
 import type { Member } from "../lib/types";
 
 const colors: Record<string, { bg: string; color: string }> = {
-  Guido: { bg: "#F4BCCB", color: "#6E1F3A" },
-  Luciana: { bg: "#BCD3EE", color: "#1D3B63" },
+  Guido: { bg: "#F9E6E0", color: "#7A4436" },
+  Luciana: { bg: "#DDF1FA", color: "#215A75" },
 };
 
 export function ResponsibleBadge({ members, id }: { members: Member[]; id: string | null }) {
