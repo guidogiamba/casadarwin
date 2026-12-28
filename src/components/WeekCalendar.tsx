@@ -1,6 +1,6 @@
 import { Box, Button, SimpleGrid, Stack, Text } from "@chakra-ui/react";
 import { useState } from "react";
-import { formatDate, weekdayLabel, type DaySchedule } from "../lib/watering";
+import { formatDate, waterEmoji, weekdayLabel, type DaySchedule } from "../lib/watering";
 
 export function WeekCalendar({ days }: { days: DaySchedule[] }) {
   const [index, setIndex] = useState(0);
@@ -25,7 +25,7 @@ export function WeekCalendar({ days }: { days: DaySchedule[] }) {
             <Text textStyle="xs">{i === 0 ? "Hoy" : weekdayLabel(day.date)}</Text>
             <Text>{Number(day.date.slice(8))}</Text>
             <Box textStyle="xs" h="4">
-              {day.plants.length > 0 ? `💧${day.plants.length}` : ""}
+              {waterEmoji(day.plants.length)}
             </Box>
           </Button>
         ))}

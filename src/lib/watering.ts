@@ -70,3 +70,10 @@ export function weekSchedule(statuses: PlantStatus[], today: string): DaySchedul
 export function weekdayLabel(value: string): string {
   return ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"][new Date(toUtc(value)).getUTCDay()];
 }
+
+/** Cuánto hay para regar en un día: 1 planta, 2 o 3, 4 o más. */
+export function waterEmoji(count: number): string {
+  if (count === 0) return "";
+  if (count === 1) return "💧";
+  return count <= 3 ? "💦" : "🌊";
+}

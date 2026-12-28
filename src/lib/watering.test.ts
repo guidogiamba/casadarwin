@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Plant, Watering } from "./types";
-import { addDays, plantStatuses, statusLabel, weekSchedule, toDateString } from "./watering";
+import { addDays, plantStatuses, statusLabel, weekSchedule, toDateString, waterEmoji } from "./watering";
 
 const plant = (id: string, frequency_days: number): Plant => ({
   id,
@@ -54,5 +54,9 @@ describe("watering", () => {
     expect(week.map((d) => d.date)).toHaveLength(7);
     expect(week[6].date).toBe("2027-01-03");
     expect(week.map((d) => d.plants.map((p) => p.id).join())).toEqual(["potus", "", "", "potus", "", "", "potus"]);
+  });
+
+  it("elige el emoji según cuántas plantas hay", () => {
+    expect([0, 1, 2, 3, 4, 9].map(waterEmoji)).toEqual(["", "💧", "💦", "💦", "🌊", "🌊"]);
   });
 });
