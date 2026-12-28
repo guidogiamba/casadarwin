@@ -13,8 +13,32 @@ Webapp para organizar cosas de la casa, compartida entre dos personas.
 ## Stack
 
 - UI: [Chakra UI](https://chakra-ui.com/) sobre React
-- Resto del stack: a definir
+- Vite + TypeScript
+- Supabase: base de datos, login y sync en tiempo real
 
 ## Documentación
 
 - [Bosquejos iniciales](docs/bosquejos.md)
+
+## Desarrollo
+
+```bash
+npm install
+cp .env.example .env.local   # completar con la URL y la publishable key de Supabase
+npm run dev
+```
+
+`npm test` corre los tests y `npm run build` chequea tipos y genera `dist/`.
+
+## Configurar Supabase
+
+El esquema está en `supabase/migrations/`.
+
+1. En Authentication → Users, crear los dos usuarios (con auto-confirm).
+2. En Authentication → Sign In / Providers, desactivar el registro de usuarios nuevos.
+3. En el SQL Editor, habilitar cada usuario en la casa:
+
+```sql
+insert into public.members (user_id, display_name)
+select id, 'Nombre' from auth.users where email = 'email@ejemplo.com';
+```

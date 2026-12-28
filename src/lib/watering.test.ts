@@ -1,0 +1,45 @@
+import { describe, expect, it } from "vitest";
+import type { Plant, Watering } from "./types";
+import { addDays, plantStatuses, statusLabel, toDateString } from "./watering";
+
+const plant = (id: string, frequency_days: number): Plant => ({
+  id,
+  name: id,
+  location: null,
+  frequency_days,
+  created_at: "",
+});
+const watering = (plant_id: string, watered_on: string): Watering => ({
+  id: plant_id + watered_on,
+  plant_id,
+  watered_on,
+  watered_by: null,
+  created_at: "",
+});
+
+describe("watering", () => {
+  it("suma días cruzando fin de año", () => {
+    expect(addDays("2026-12-30", 5)).toBe("2027-01-04");
+  });
+
+  it("usa la fecha local", () => {
+    expect(toDateString(new Date(2026, 0, 5, 23, 59))).toBe("2026-01-05");
+  });
+
+  it("usa el último riego y ordena por urgencia", () => {
+    const result = plantStatuses(
+      [plant("cactus", 20), plant("potus", 5), plant("nueva", 3)],
+      [watering("potus", "2026-12-01"), watering("potus", "2026-12-21"), watering("cactus", "2026-12-28")],
+      "2026-12-28",
+    );
+    expect(result.map((s) => [s.plant.id, s.daysLeft])).toEqual([
+      ["potus", -2],
+      ["nueva", 0],
+      ["cactus", 20],
+    ]);
+  });
+
+  it("arma la etiqueta", () => {
+    expect([-2, 0, 3].map(statusLabel)).toEqual(["Atrasada 2d", "Hoy", "En 3d"]);
+  });
+});

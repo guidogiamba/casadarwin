@@ -1,0 +1,93 @@
+import { Box, Button, Center, Container, Heading, HStack, Spinner, Tabs, Text } from "@chakra-ui/react";
+import { useState } from "react";
+import { Plants } from "../pages/Plants";
+import { Shopping } from "../pages/Shopping";
+import { Today } from "../pages/Today";
+import { Wishlist } from "../pages/Wishlist";
+import { supabase } from "../lib/supabase";
+import { useHouseData } from "../lib/useHouseData";
+import { plantStatuses, toDateString } from "../lib/watering";
+import { Notifications } from "./Notifications";
+
+const tabs = [
+  ["today", "Hoy"],
+  ["shopping", "Súper"],
+  ["wishlist", "Casa"],
+  ["plants", "Plantas"],
+] as const;
+
+export function House({ userId }: { userId: string }) {
+  const { data, loading, error, run } = useHouseData();
+  const [tab, setTab] = useState<string>("today");
+
+  if (loading) {
+    return (
+      <Center h="100dvh">
+        <Spinner />
+      </Center>
+    );
+  }
+
+  const today = toDateString(new Date());
+  const statuses = plantStatuses(data.plants, data.waterings, today);
+  const due = statuses.filter((s) => s.daysLeft <= 0);
+  const water = (plantId: string) =>
+    void run(supabase!.from("waterings").insert({ plant_id: plantId, watered_on: today }));
+  const isMember = data.members.some((m) => m.user_id === userId);
+
+  return (
+    <Tabs.Root value={tab} onValueChange={(e) => setTab(e.value)} lazyMount unmountOnExit fitted>
+      <Container maxW="md" pt="3" pb="24">
+        <HStack justify="space-between" mb="4">
+          <Heading size="md">casadarwin</Heading>
+          <HStack>
+            <Notifications due={due} />
+            <Button size="xs" variant="ghost" onClick={() => void supabase!.auth.signOut()}>
+              Salir
+            </Button>
+          </HStack>
+        </HStack>
+        {error && (
+          <Text color="fg.error" mb="3">
+            Error: {error}
+          </Text>
+        )}
+        {!isMember && !error && <Text mb="3">Tu usuario todavía no está habilitado en la casa.</Text>}
+        <Tabs.Content value="today">
+          <Today
+            due={due}
+            pendingShopping={data.shopping.filter((i) => !i.bought).length}
+            today={today}
+            onWater={water}
+            onGoShopping={() => setTab("shopping")}
+          />
+        </Tabs.Content>
+        <Tabs.Content value="shopping">
+          <Shopping items={data.shopping} run={run} />
+        </Tabs.Content>
+        <Tabs.Content value="wishlist">
+          <Wishlist items={data.wishlist} run={run} />
+        </Tabs.Content>
+        <Tabs.Content value="plants">
+          <Plants
+            statuses={statuses}
+            waterings={data.waterings}
+            members={data.members}
+            today={today}
+            run={run}
+            onWater={water}
+          />
+        </Tabs.Content>
+      </Container>
+      <Box position="fixed" bottom="0" insetX="0" bg="bg" borderTopWidth="1px" pb="env(safe-area-inset-bottom)">
+        <Tabs.List maxW="md" mx="auto">
+          {tabs.map(([value, label]) => (
+            <Tabs.Trigger key={value} value={value} h="14">
+              {label}
+            </Tabs.Trigger>
+          ))}
+        </Tabs.List>
+      </Box>
+    </Tabs.Root>
+  );
+}
