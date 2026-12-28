@@ -170,7 +170,7 @@ export function Recipes({ recipes, shopping, run }: Props) {
         })}
         {recipes.length === 0 && <Text color="fg.muted">Todavía no hay recetas.</Text>}
       </Stack>
-      <BottomSheet title="Agregar receta" trigger="+ Agregar receta" open={adding} onOpenChange={setAdding}>
+      <BottomSheet title="Agregar receta" trigger="Agregar receta" open={adding} onOpenChange={setAdding}>
         <form onSubmit={add}>
           <Stack gap="3">
             <Input placeholder="Nombre" aria-label="Nombre" required value={name} onChange={(e) => setName(e.target.value)} />

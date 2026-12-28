@@ -150,7 +150,7 @@ export function Plants({ statuses, waterings, members, today, run, invoke, onWat
         ))}
         {statuses.length === 0 && <Text color="fg.muted">Todavía no hay plantas.</Text>}
       </Stack>
-      <BottomSheet title="Agregar planta" trigger="+ Agregar planta" open={adding} onOpenChange={setAdding}>
+      <BottomSheet title="Agregar planta" trigger="Agregar planta" open={adding} onOpenChange={setAdding}>
                 <form onSubmit={add}>
                   <Stack gap="3">
                     <Input placeholder="Nombre" aria-label="Nombre" required value={name} onChange={(e) => setName(e.target.value)} />
