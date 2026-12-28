@@ -40,7 +40,7 @@ export function House({ userId }: { userId: string }) {
   const isMember = data.members.some((m) => m.user_id === userId);
 
   return (
-    <Tabs.Root value={tab} onValueChange={(e) => setTab(e.value)} lazyMount unmountOnExit fitted>
+    <Tabs.Root value={tab} onValueChange={(e) => setTab(e.value)} lazyMount unmountOnExit fitted variant="plain">
       <Container maxW="md" pt="3" pb="24">
         <HStack justify="space-between" mb="4">
           <Brand />
@@ -87,10 +87,24 @@ export function House({ userId }: { userId: string }) {
         </Tabs.Content>
       </Container>
       <Box position="fixed" zIndex="docked" bottom="0" insetX="0" bg="bg.panel" borderTopWidth="1px" pb="env(safe-area-inset-bottom)">
-        <Tabs.List maxW="md" mx="auto">
+        <Tabs.List maxW="md" mx="auto" px="1.5" py="1.5" gap="0.5">
           {tabs.map(([value, label, Icon]) => (
-            <Tabs.Trigger key={value} value={value} h="16" flexDirection="column" justifyContent="center" gap="1">
-              <Icon size={22} />
+            <Tabs.Trigger
+              key={value}
+              value={value}
+              h="14"
+              minW="0"
+              px="0"
+              flexDirection="column"
+              justifyContent="center"
+              gap="1"
+              borderRadius="xl"
+              fontSize="xs"
+              fontWeight="light"
+              color="fg.muted"
+              _selected={{ bg: "sofa.700", color: "white", fontWeight: "normal" }}
+            >
+              <Icon size={22} strokeWidth={1.25} />
               {label}
             </Tabs.Trigger>
           ))}
