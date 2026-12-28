@@ -2,21 +2,17 @@ import { Box, Button, Center, Checkbox, Heading, HStack, IconButton, Image, Inpu
 import { type FormEvent, useState } from "react";
 import { LuGift, LuTrash2 } from "react-icons/lu";
 import { BottomSheet } from "../components/BottomSheet";
-import { supabase } from "../lib/supabase";
 import type { WishlistItem } from "../lib/types";
-import type { Invoke, Run } from "../lib/useHouseData";
-import { useOnce } from "../lib/useOnce";
+import type { Invoke, Write } from "../lib/useHouseData";
 
-export function Wishlist({ items, run, invoke }: { items: WishlistItem[]; run: Run; invoke: Invoke }) {
+export function Wishlist({ items, write, invoke }: { items: WishlistItem[]; write: Write; invoke: Invoke }) {
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const [link, setLink] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [saving, once] = useOnce();
   const [adding, setAdding] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
-  const table = () => supabase!.from("wishlist_items");
 
   async function findPhoto(itemId: string) {
     setBusy(itemId);
@@ -27,19 +23,21 @@ export function Wishlist({ items, run, invoke }: { items: WishlistItem[]; run: R
   async function add(event: FormEvent) {
     event.preventDefault();
     if (!name.trim()) return;
-    const insert = await table()
-      .insert({ name: name.trim(), estimated_price: price ? Number(price) : null, link: link.trim() || null })
-      .select("id")
-      .single();
-    // run() refresca la lista y muestra el error si el insert falló.
-    const saved = await run(Promise.resolve(insert));
-    setSaveFailed(!saved);
-    if (!saved) return;
+    const item = { id: crypto.randomUUID(), name: name.trim(), estimated_price: price ? Number(price) : null, link: link.trim() || null };
+    setSaveFailed(false);
     setAdding(false);
     setName("");
     setPrice("");
     setLink("");
-    if (link.trim()) await findPhoto(insert.data!.id);
+    if (await write({ table: "wishlist_items", op: "insert", rows: [item] })) {
+      if (item.link) await findPhoto(item.id);
+      return;
+    }
+    setSaveFailed(true);
+    setAdding(true);
+    setName(item.name);
+    setPrice(price);
+    setLink(item.link ?? "");
   }
 
   const card = (item: WishlistItem) => {
@@ -85,7 +83,7 @@ export function Wishlist({ items, run, invoke }: { items: WishlistItem[]; run: R
             <Checkbox.Root
               size="sm"
               checked={item.bought}
-              onCheckedChange={(e) => void run(table().update({ bought: e.checked === true }).eq("id", item.id))}
+              onCheckedChange={(e) => void write({ table: "wishlist_items", op: "update", match: { id: item.id }, values: { bought: e.checked === true } })}
             >
               <Checkbox.HiddenInput />
               <Checkbox.Control />
@@ -95,7 +93,7 @@ export function Wishlist({ items, run, invoke }: { items: WishlistItem[]; run: R
               aria-label={`Borrar ${item.name}`}
               size="xs"
               variant="ghost"
-              onClick={() => void run(table().delete().eq("id", item.id))}
+              onClick={() => void write({ table: "wishlist_items", op: "delete", match: { id: item.id } })}
             >
               <LuTrash2 />
             </IconButton>
@@ -118,7 +116,7 @@ export function Wishlist({ items, run, invoke }: { items: WishlistItem[]; run: R
         {pending.map(card)}
       </SimpleGrid>
       <BottomSheet title="Agregar compra" trigger="Agregar compra" open={adding} onOpenChange={setAdding}>
-        <form onSubmit={(e) => { e.preventDefault(); void once(() => add(e)); }}>
+        <form onSubmit={(e) => void add(e)}>
           <Stack gap="3">
             <Input placeholder="Qué queremos" aria-label="Nombre" required value={name} onChange={(e) => setName(e.target.value)} />
             <Input
@@ -139,7 +137,7 @@ export function Wishlist({ items, run, invoke }: { items: WishlistItem[]; run: R
               onChange={(e) => setLink(e.target.value)}
             />
             {saveFailed && <Text color="fg.error">No se pudo guardar. Probá de nuevo.</Text>}
-            <Button type="submit" loading={saving}>Agregar</Button>
+            <Button type="submit">Agregar</Button>
           </Stack>
         </form>
       </BottomSheet>

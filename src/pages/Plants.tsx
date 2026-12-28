@@ -4,10 +4,8 @@ import { BottomSheet } from "../components/BottomSheet";
 import { PlantRow } from "../components/PlantRow";
 import { Select } from "../components/Select";
 import { WeekCalendar } from "../components/WeekCalendar";
-import { supabase } from "../lib/supabase";
 import type { Member, Watering } from "../lib/types";
-import type { Invoke, Run } from "../lib/useHouseData";
-import { useOnce } from "../lib/useOnce";
+import type { Invoke, Write } from "../lib/useHouseData";
 import { formatDate, weekSchedule, type PlantStatus } from "../lib/watering";
 
 type Props = {
@@ -15,18 +13,17 @@ type Props = {
   waterings: Watering[];
   members: Member[];
   today: string;
-  run: Run;
+  write: Write;
   invoke: Invoke;
   onWater: (plantId: string) => void;
 };
 
-export function Plants({ statuses, waterings, members, today, run, invoke, onWater }: Props) {
+export function Plants({ statuses, waterings, members, today, write, invoke, onWater }: Props) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [responsible, setResponsible] = useState("");
   const [searching, setSearching] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [saving, once] = useOnce();
   const [adding, setAdding] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
   const [frequency, setFrequency] = useState("");
@@ -48,19 +45,18 @@ export function Plants({ statuses, waterings, members, today, run, invoke, onWat
   async function add(event: FormEvent) {
     event.preventDefault();
     if (!name.trim() || !frequency || !responsible) return;
-    const insert = await supabase!
-      .from("plants")
-      .insert({ name: name.trim(), responsible_id: responsible, frequency_days: Number(frequency) })
-      .select("id")
-      .single();
-    const saved = await run(Promise.resolve(insert));
-    setSaveFailed(!saved);
-    if (!saved) return;
+    const plant = { id: crypto.randomUUID(), name: name.trim(), responsible_id: responsible, frequency_days: Number(frequency) };
+    setSaveFailed(false);
     setAdding(false);
     setName("");
     setResponsible("");
     setFrequency("");
-    await findTips(insert.data!.id);
+    if (await write({ table: "plants", op: "insert", rows: [plant] })) return findTips(plant.id);
+    setSaveFailed(true);
+    setAdding(true);
+    setName(plant.name);
+    setResponsible(plant.responsible_id);
+    setFrequency(String(plant.frequency_days));
   }
 
   if (selected) {
@@ -87,7 +83,7 @@ export function Plants({ statuses, waterings, members, today, run, invoke, onWat
           value={plant.responsible_id ?? ""}
           options={memberOptions}
           onChange={(id) =>
-            void run(supabase!.from("plants").update({ responsible_id: id || null }).eq("id", plant.id))
+            void write({ table: "plants", op: "update", match: { id: plant.id }, values: { responsible_id: id || null } })
           }
         />
         <Text>Próximo riego: {formatDate(nextDate)}</Text>
@@ -105,7 +101,7 @@ export function Plants({ statuses, waterings, members, today, run, invoke, onWat
               <Text>
                 {formatDate(w.watered_on)} · {who(w.watered_by)}
               </Text>
-              <Button size="xs" variant="ghost" onClick={() => void run(supabase!.from("waterings").delete().eq("id", w.id))}>
+              <Button size="xs" variant="ghost" onClick={() => void write({ table: "waterings", op: "delete", match: { id: w.id } })}>
                 Deshacer
               </Button>
             </HStack>
@@ -116,7 +112,7 @@ export function Plants({ statuses, waterings, members, today, run, invoke, onWat
           variant="outline"
           onClick={() => {
             if (window.confirm(`¿Borrar ${plant.name} y su historial?`)) {
-              void run(supabase!.from("plants").delete().eq("id", plant.id));
+              void write({ table: "plants", op: "delete", match: { id: plant.id } });
               setSelectedId(null);
             }
           }}
@@ -153,7 +149,7 @@ export function Plants({ statuses, waterings, members, today, run, invoke, onWat
         {statuses.length === 0 && <Text color="fg.muted">Todavía no hay plantas.</Text>}
       </Stack>
       <BottomSheet title="Agregar planta" trigger="Agregar planta" open={adding} onOpenChange={setAdding}>
-                <form onSubmit={(e) => { e.preventDefault(); void once(() => add(e)); }}>
+                <form onSubmit={(e) => void add(e)}>
                   <Stack gap="3">
                     <Input placeholder="Nombre" aria-label="Nombre" required value={name} onChange={(e) => setName(e.target.value)} />
                     <Select label="Responsable" value={responsible} options={memberOptions} onChange={setResponsible} />
@@ -168,7 +164,7 @@ export function Plants({ statuses, waterings, members, today, run, invoke, onWat
                       onChange={(e) => setFrequency(e.target.value)}
                     />
                     {saveFailed && <Text color="fg.error">No se pudo guardar. Probá de nuevo.</Text>}
-                    <Button type="submit" disabled={!responsible} loading={saving}>
+                    <Button type="submit" disabled={!responsible}>
                       Agregar planta
                     </Button>
                   </Stack>

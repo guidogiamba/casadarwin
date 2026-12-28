@@ -7,8 +7,7 @@ import { Shopping } from "../pages/Shopping";
 import { Today } from "../pages/Today";
 import { Wishlist } from "../pages/Wishlist";
 import { supabase } from "../lib/supabase";
-import { useHouseData } from "../lib/useHouseData";
-import { useOnce } from "../lib/useOnce";
+import { forgetCache, useHouseData } from "../lib/useHouseData";
 import { plantStatuses, toDateString } from "../lib/watering";
 import { Brand } from "./Brand";
 import { Notifications } from "./Notifications";
@@ -22,8 +21,7 @@ const tabs = [
 ] as const;
 
 export function House({ userId }: { userId: string }) {
-  const { data, loading, error, run, invoke } = useHouseData();
-  const [, once] = useOnce();
+  const { data, loading, error, write, invoke } = useHouseData(userId);
   const [tab, setTab] = useState<string>("today");
 
   if (loading) {
@@ -38,7 +36,7 @@ export function House({ userId }: { userId: string }) {
   const statuses = plantStatuses(data.plants, data.waterings, today);
   const due = statuses.filter((s) => s.daysLeft <= 0);
   const water = (plantId: string) =>
-    void once(() => run(supabase!.from("waterings").insert({ plant_id: plantId, watered_on: today })), plantId);
+    void write({ table: "waterings", op: "insert", rows: [{ id: crypto.randomUUID(), plant_id: plantId, watered_on: today }] });
   const isMember = data.members.some((m) => m.user_id === userId);
 
   return (
@@ -53,7 +51,10 @@ export function House({ userId }: { userId: string }) {
               onWater={water}
               onGoShopping={() => setTab("shopping")}
             />
-            <Button size="xs" variant="ghost" onClick={() => void supabase!.auth.signOut()}>
+            <Button size="xs" variant="ghost" onClick={() => {
+              forgetCache();
+              void supabase!.auth.signOut();
+            }}>
               Salir
             </Button>
           </HStack>
@@ -68,13 +69,13 @@ export function House({ userId }: { userId: string }) {
           <Today data={data} statuses={statuses} onGo={setTab} />
         </Tabs.Content>
         <Tabs.Content value="shopping">
-          <Shopping items={data.shopping} staples={data.staples} recipes={data.recipes} members={data.members} run={run} />
+          <Shopping items={data.shopping} staples={data.staples} recipes={data.recipes} members={data.members} write={write} />
         </Tabs.Content>
         <Tabs.Content value="recipes">
-          <Recipes recipes={data.recipes} shopping={data.shopping} run={run} />
+          <Recipes recipes={data.recipes} shopping={data.shopping} write={write} />
         </Tabs.Content>
         <Tabs.Content value="wishlist">
-          <Wishlist items={data.wishlist} run={run} invoke={invoke} />
+          <Wishlist items={data.wishlist} write={write} invoke={invoke} />
         </Tabs.Content>
         <Tabs.Content value="plants">
           <Plants
@@ -82,7 +83,7 @@ export function House({ userId }: { userId: string }) {
             waterings={data.waterings}
             members={data.members}
             today={today}
-            run={run}
+            write={write}
             invoke={invoke}
             onWater={water}
           />

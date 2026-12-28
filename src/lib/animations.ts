@@ -28,20 +28,20 @@ function draw(element: SVGSVGElement | null, duration: number, delay: number) {
   });
 }
 
-export const drawLine = (element: SVGSVGElement | null) => draw(element, 380, 0);
-export const drawSecondLine = (element: SVGSVGElement | null) => draw(element, 300, 180);
+export const drawLine = (element: SVGSVGElement | null) => draw(element, 220, 0);
+export const drawSecondLine = (element: SVGSVGElement | null) => draw(element, 180, 90);
 
 /** Espera a que se dibuje el trazo y, si hace falta, pliega la fila. Llamar a cancel() después de guardar. */
 export async function strikeAndFold(row: HTMLElement | null, hide: boolean): Promise<{ cancel: () => void }> {
   if (!row || calm()) return { cancel: () => {} };
-  await new Promise((resolve) => setTimeout(resolve, 550));
+  await new Promise((resolve) => setTimeout(resolve, 300));
   if (!hide) return { cancel: () => {} };
   const fold = row.animate(
     [
       { height: `${row.offsetHeight}px`, opacity: 1, overflow: "hidden" },
       { height: "0px", paddingTop: "0px", paddingBottom: "0px", borderBottomWidth: "0px", opacity: 0, overflow: "hidden" },
     ],
-    { duration: 220, easing: "ease-in-out", fill: "forwards" },
+    { duration: 180, easing: "ease-in-out", fill: "forwards" },
   );
   await fold.finished;
   return fold;

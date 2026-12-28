@@ -2,19 +2,16 @@ import { Badge, Box, Button, Checkbox, Heading, HStack, Input, Link, Separator, 
 import { type FormEvent, useState } from "react";
 import { BottomSheet } from "../components/BottomSheet";
 import { parseIngredients } from "../lib/ingredients";
-import { supabase } from "../lib/supabase";
 import type { Recipe, ShoppingItem } from "../lib/types";
-import type { Run } from "../lib/useHouseData";
-import { useOnce } from "../lib/useOnce";
+import type { Write } from "../lib/useHouseData";
 
-type Props = { recipes: Recipe[]; shopping: ShoppingItem[]; run: Run };
+type Props = { recipes: Recipe[]; shopping: ShoppingItem[]; write: Write };
 
-export function Recipes({ recipes, shopping, run }: Props) {
+export function Recipes({ recipes, shopping, write }: Props) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [link, setLink] = useState("");
   const [content, setContent] = useState("");
-  const [saving, once] = useOnce();
   const [adding, setAdding] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [draft, setDraft] = useState<string | null>(null);
@@ -27,15 +24,18 @@ export function Recipes({ recipes, shopping, run }: Props) {
     event.preventDefault();
     if (!name.trim()) return;
     if (!link.trim() && !content.trim()) return setFormError("Sumá el link o los ingredientes.");
-    const saved = await run(
-      supabase!.from("recipes").insert({ name: name.trim(), link: link.trim() || null, content: content.trim() || null }),
-    );
-    if (!saved) return setFormError("No se pudo guardar. Revisá que el link empiece con http.");
+    const recipe = { id: crypto.randomUUID(), name: name.trim(), link: link.trim() || null, content: content.trim() || null };
     setFormError(null);
     setAdding(false);
     setName("");
     setLink("");
     setContent("");
+    if (await write({ table: "recipes", op: "insert", rows: [recipe] })) return;
+    setFormError("No se pudo guardar. Revisá que el link empiece con http.");
+    setAdding(true);
+    setName(recipe.name);
+    setLink(recipe.link ?? "");
+    setContent(recipe.content ?? "");
   }
 
   function open(recipeId: string | null) {
@@ -44,22 +44,21 @@ export function Recipes({ recipes, shopping, run }: Props) {
     setProposal(null);
   }
 
-  async function saveIngredients(recipeId: string) {
-    const saved = await run(supabase!.from("recipes").update({ content: draft?.trim() || null }).eq("id", recipeId));
-    if (!saved) return;
+  function saveIngredients(recipeId: string) {
+    void write({ table: "recipes", op: "update", match: { id: recipeId }, values: { content: draft?.trim() || null } });
     setDraft(null);
     setProposal(null);
   }
 
-  async function send() {
+  function send() {
     if (!proposal) return;
     const rows = proposal.list
       .filter((i) => i.checked)
-      .map((i) => ({ name: i.name, category: "none", recipe_id: proposal.recipeId }));
+      .map((i) => ({ id: crypto.randomUUID(), name: i.name, category: "none", recipe_id: proposal.recipeId }));
     // Reemplaza lo pendiente de esta receta, así mandarla dos veces no duplica.
-    const clean = supabase!.from("shopping_items").delete().eq("recipe_id", proposal.recipeId).eq("bought", false);
-    if (!(await run(clean))) return;
-    if (await run(supabase!.from("shopping_items").insert(rows))) setProposal(null);
+    void write({ table: "shopping_items", op: "delete", match: { recipe_id: proposal.recipeId, bought: false } });
+    void write({ table: "shopping_items", op: "insert", rows });
+    setProposal(null);
   }
 
   if (selected) {
@@ -93,7 +92,7 @@ export function Recipes({ recipes, shopping, run }: Props) {
               value={draft ?? selected.content ?? ""}
               onChange={(e) => setDraft(e.target.value)}
             />
-            <Button onClick={() => void saveIngredients(selected.id)} disabled={!draft?.trim()}>
+            <Button onClick={() => saveIngredients(selected.id)} disabled={!draft?.trim()}>
               Guardar ingredientes
             </Button>
           </Stack>
@@ -117,7 +116,7 @@ export function Recipes({ recipes, shopping, run }: Props) {
                 <Checkbox.Label>{ingredient.name}</Checkbox.Label>
               </Checkbox.Root>
             ))}
-            <Button onClick={() => void once(send)} disabled={chosen === 0} loading={saving}>Mandar {chosen} al súper</Button>
+            <Button onClick={send} disabled={chosen === 0}>Mandar {chosen} al súper</Button>
           </Stack>
         ) : (
           <Stack gap="3">
@@ -142,9 +141,10 @@ export function Recipes({ recipes, shopping, run }: Props) {
           variant="ghost"
           colorPalette="rug"
           alignSelf="flex-start"
-          onClick={async () => {
+          onClick={() => {
             if (!window.confirm(`¿Borrar ${selected.name} y sus compras?`)) return;
-            if (await run(supabase!.from("recipes").delete().eq("id", selected.id))) open(null);
+            void write({ table: "recipes", op: "delete", match: { id: selected.id } });
+            open(null);
           }}
         >
           Borrar receta
@@ -173,13 +173,13 @@ export function Recipes({ recipes, shopping, run }: Props) {
         {recipes.length === 0 && <Text color="fg.muted">Todavía no hay recetas.</Text>}
       </Stack>
       <BottomSheet title="Agregar receta" trigger="Agregar receta" open={adding} onOpenChange={setAdding}>
-        <form onSubmit={(e) => { e.preventDefault(); void once(() => add(e)); }}>
+        <form onSubmit={(e) => void add(e)}>
           <Stack gap="3">
             <Input placeholder="Nombre" aria-label="Nombre" required value={name} onChange={(e) => setName(e.target.value)} />
             <Input type="url" placeholder="Link (opcional)" aria-label="Link" value={link} onChange={(e) => setLink(e.target.value)} />
             <Textarea placeholder="Ingredientes, uno por línea" aria-label="Ingredientes" rows={5} maxLength={10000} value={content} onChange={(e) => setContent(e.target.value)} />
             {formError && <Text color="fg.error">{formError}</Text>}
-            <Button type="submit" loading={saving}>Guardar</Button>
+            <Button type="submit">Guardar</Button>
           </Stack>
         </form>
       </BottomSheet>
