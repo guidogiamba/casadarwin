@@ -17,6 +17,7 @@ export type ShoppingItem = {
   quantity: number;
   category: Category;
   bought: boolean;
+  added_by: string | null;
   created_at: string;
 };
 
@@ -27,6 +28,7 @@ export type WishlistItem = {
   link: string | null;
   image_url: string | null;
   bought: boolean;
+  added_by: string | null;
   created_at: string;
 };
 

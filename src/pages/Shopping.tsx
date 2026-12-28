@@ -3,21 +3,11 @@ import { type FormEvent, useState } from "react";
 import { LuEllipsisVertical } from "react-icons/lu";
 import { BottomSheet } from "../components/BottomSheet";
 import { Select } from "../components/Select";
+import { categories } from "../lib/categories";
 import { supabase } from "../lib/supabase";
 import type { Category, ShoppingItem } from "../lib/types";
 import type { Run } from "../lib/useHouseData";
 
-const categories: { value: Category; emoji?: string; label: string }[] = [
-  { value: "greengrocer", emoji: "🥬", label: "Verdulería" },
-  { value: "butcher", emoji: "🥩", label: "Carnicería" },
-  { value: "dairy", emoji: "🧀", label: "Lácteos y fiambres" },
-  { value: "pantry", emoji: "🥫", label: "Almacén" },
-  { value: "cleaning", emoji: "🧽", label: "Limpieza" },
-  { value: "toiletries", emoji: "🧴", label: "Perfumería" },
-  { value: "pet", emoji: "🐾", label: "Gata" },
-  { value: "general", emoji: "🛒", label: "General" },
-  { value: "none", label: "Sin categoría" },
-];
 const title = (c: (typeof categories)[number]) => (c.emoji ? `${c.emoji} ${c.label}` : c.label);
 const options = categories.map((c) => ({ value: c.value, label: title(c) }));
 const SHOW_BOUGHT = "showBought";

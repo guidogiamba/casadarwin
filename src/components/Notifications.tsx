@@ -1,17 +1,28 @@
-import { Box, CloseButton, Drawer, HStack, IconButton, Portal, Stack, Text } from "@chakra-ui/react";
+import { Box, Button, CloseButton, Drawer, HStack, IconButton, Portal, Stack, Text } from "@chakra-ui/react";
+import { useState } from "react";
 import { LuBell } from "react-icons/lu";
 import { statusLabel, type PlantStatus } from "../lib/watering";
 
-export function Notifications({ due }: { due: PlantStatus[] }) {
+type Props = {
+  due: PlantStatus[];
+  pendingShopping: number;
+  onWater: (plantId: string) => void;
+  onGoShopping: () => void;
+};
+
+export function Notifications({ due, pendingShopping, onWater, onGoShopping }: Props) {
+  const [open, setOpen] = useState(false);
+  const total = due.length + (pendingShopping > 0 ? 1 : 0);
+
   return (
-    <Drawer.Root size="xs">
+    <Drawer.Root size="xs" open={open} onOpenChange={(e) => setOpen(e.open)}>
       <Drawer.Trigger asChild>
-        <IconButton aria-label={`Notificaciones: ${due.length}`} variant="ghost">
+        <IconButton aria-label={`Notificaciones: ${total}`} variant="ghost">
           <HStack gap="1">
             <LuBell />
-            {due.length > 0 && (
+            {total > 0 && (
               <Box as="span" bg="pink.400" color="fg" borderRadius="full" px="1.5" textStyle="xs">
-                {due.length}
+                {total}
               </Box>
             )}
           </HStack>
@@ -26,12 +37,30 @@ export function Notifications({ due }: { due: PlantStatus[] }) {
             </Drawer.Header>
             <Drawer.Body>
               <Stack gap="3">
-                {due.length === 0 && <Text color="fg.muted">No hay plantas para regar.</Text>}
+                {total === 0 && <Text color="fg.muted">No hay nada pendiente.</Text>}
                 {due.map(({ plant, daysLeft }) => (
-                  <Text key={plant.id}>
-                    <b>{plant.name}</b>: {daysLeft === 0 ? "regar hoy" : statusLabel(daysLeft).toLowerCase()}
-                  </Text>
+                  <HStack key={plant.id} justify="space-between">
+                    <Text>
+                      <b>{plant.name}</b>: {daysLeft === 0 ? "regar hoy" : statusLabel(daysLeft).toLowerCase()}
+                    </Text>
+                    <Button size="sm" variant="outline" flexShrink="0" onClick={() => onWater(plant.id)}>
+                      Regué
+                    </Button>
+                  </HStack>
                 ))}
+                {pendingShopping > 0 && (
+                  <Button
+                    variant="subtle"
+                    colorPalette="pink"
+                    justifyContent="space-between"
+                    onClick={() => {
+                      setOpen(false);
+                      onGoShopping();
+                    }}
+                  >
+                    Súper: {pendingShopping} {pendingShopping === 1 ? "pendiente" : "pendientes"} <span>›</span>
+                  </Button>
+                )}
               </Stack>
             </Drawer.Body>
             <Drawer.CloseTrigger asChild>

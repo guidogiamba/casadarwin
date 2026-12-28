@@ -43,7 +43,12 @@ export function House({ userId }: { userId: string }) {
         <HStack justify="space-between" mb="4">
           <Brand />
           <HStack>
-            <Notifications due={due} />
+            <Notifications
+              due={due}
+              pendingShopping={data.shopping.filter((i) => !i.bought).length}
+              onWater={water}
+              onGoShopping={() => setTab("shopping")}
+            />
             <Button size="xs" variant="ghost" onClick={() => void supabase!.auth.signOut()}>
               Salir
             </Button>
@@ -56,14 +61,7 @@ export function House({ userId }: { userId: string }) {
         )}
         {!isMember && !error && <Text mb="3">Tu usuario todavía no está habilitado en la casa.</Text>}
         <Tabs.Content value="today">
-          <Today
-            due={due}
-            members={data.members}
-            pendingShopping={data.shopping.filter((i) => !i.bought).length}
-            today={today}
-            onWater={water}
-            onGoShopping={() => setTab("shopping")}
-          />
+          <Today data={data} statuses={statuses} onGo={setTab} />
         </Tabs.Content>
         <Tabs.Content value="shopping">
           <Shopping items={data.shopping} run={run} />
