@@ -41,7 +41,7 @@ export function House({ userId }: { userId: string }) {
 
   return (
     <Tabs.Root value={tab} onValueChange={(e) => setTab(e.value)} lazyMount unmountOnExit fitted variant="plain">
-      <Container maxW="md" pt="3" pb="24">
+      <Container maxW="md" pt="3" pb="40">
         <HStack justify="space-between" mb="4">
           <Brand />
           <HStack>

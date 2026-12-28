@@ -15,7 +15,19 @@ export function BottomSheet({ title, trigger, open, onOpenChange, children }: Pr
     <Drawer.Root placement="bottom" open={open} onOpenChange={(e) => onOpenChange(e.open)}>
       {trigger && (
         <Drawer.Trigger asChild>
-          <Button>{trigger}</Button>
+          {/* Píldora fija arriba de la navbar, alineada a la derecha del contenido. */}
+          <Button
+            position="fixed"
+            zIndex="docked"
+            bottom="calc(5rem + env(safe-area-inset-bottom))"
+            right="max(1rem, calc(50% - 13rem))"
+            h="12"
+            px="6"
+            borderRadius="full"
+            boxShadow="lg"
+          >
+            {trigger}
+          </Button>
         </Drawer.Trigger>
       )}
       <Portal>
