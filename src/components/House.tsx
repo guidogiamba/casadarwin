@@ -102,7 +102,7 @@ export function House({ userId }: { userId: string }) {
               fontSize="xs"
               fontWeight="light"
               color="fg.muted"
-              _selected={{ bg: "sofa.700", color: "white", fontWeight: "normal" }}
+              _selected={{ bg: "sofa.700", color: "white", fontWeight: "normal", "& svg": { strokeWidth: 2.5 } }}
             >
               <Icon size={22} strokeWidth={1.25} />
               {label}
