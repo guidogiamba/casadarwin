@@ -104,7 +104,7 @@ export function Plants({ statuses, waterings, members, today, run, invoke, onWat
           ))}
         </Stack>
         <Button
-          colorPalette="red"
+          colorPalette="rug"
           variant="outline"
           onClick={() => {
             if (window.confirm(`¿Borrar ${plant.name} y su historial?`)) {

@@ -1,4 +1,4 @@
-import { Box, Button, Center, Container, Heading, HStack, Spinner, Tabs, Text } from "@chakra-ui/react";
+import { Box, Button, Center, Container, HStack, Spinner, Tabs, Text } from "@chakra-ui/react";
 import { useState } from "react";
 import { Plants } from "../pages/Plants";
 import { Shopping } from "../pages/Shopping";
@@ -7,6 +7,7 @@ import { Wishlist } from "../pages/Wishlist";
 import { supabase } from "../lib/supabase";
 import { useHouseData } from "../lib/useHouseData";
 import { plantStatuses, toDateString } from "../lib/watering";
+import { Brand } from "./Brand";
 import { Notifications } from "./Notifications";
 
 const tabs = [
@@ -39,7 +40,7 @@ export function House({ userId }: { userId: string }) {
     <Tabs.Root value={tab} onValueChange={(e) => setTab(e.value)} lazyMount unmountOnExit fitted>
       <Container maxW="md" pt="3" pb="24">
         <HStack justify="space-between" mb="4">
-          <Heading size="md">casadarwin</Heading>
+          <Brand />
           <HStack>
             <Notifications due={due} />
             <Button size="xs" variant="ghost" onClick={() => void supabase!.auth.signOut()}>
@@ -81,7 +82,7 @@ export function House({ userId }: { userId: string }) {
           />
         </Tabs.Content>
       </Container>
-      <Box position="fixed" bottom="0" insetX="0" bg="bg" borderTopWidth="1px" pb="env(safe-area-inset-bottom)">
+      <Box position="fixed" bottom="0" insetX="0" bg="bg.panel" borderTopWidth="1px" pb="env(safe-area-inset-bottom)">
         <Tabs.List maxW="md" mx="auto">
           {tabs.map(([value, label]) => (
             <Tabs.Trigger key={value} value={value} h="14">

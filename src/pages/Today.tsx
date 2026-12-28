@@ -32,7 +32,7 @@ export function Today({ due, members, pendingShopping, today, onWater, onGoShopp
         </Stack>
       )}
       {pendingShopping > 0 && (
-        <Button variant="subtle" justifyContent="space-between" onClick={onGoShopping}>
+        <Button variant="subtle" colorPalette="pink" justifyContent="space-between" onClick={onGoShopping}>
           Súper: {pendingShopping} {pendingShopping === 1 ? "pendiente" : "pendientes"} <span>›</span>
         </Button>
       )}

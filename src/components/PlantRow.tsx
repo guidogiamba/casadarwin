@@ -11,7 +11,7 @@ type Props = {
 
 export function PlantRow({ status, today, responsible, onWater, onOpen }: Props) {
   const { plant, daysLeft, lastWatered } = status;
-  const palette = daysLeft < 0 ? "red" : daysLeft === 0 ? "orange" : "gray";
+  const palette = daysLeft < 0 ? "rug" : daysLeft === 0 ? "wood" : "sofa";
   const wateredToday = lastWatered === today;
 
   return (

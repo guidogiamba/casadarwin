@@ -10,7 +10,7 @@ export function Notifications({ due }: { due: PlantStatus[] }) {
           <HStack gap="1">
             <LuBell />
             {due.length > 0 && (
-              <Box as="span" bg="red.solid" color="white" borderRadius="full" px="1.5" textStyle="xs">
+              <Box as="span" bg="rug.solid" color="white" borderRadius="full" px="1.5" textStyle="xs">
                 {due.length}
               </Box>
             )}
@@ -20,7 +20,7 @@ export function Notifications({ due }: { due: PlantStatus[] }) {
       <Portal>
         <Drawer.Backdrop />
         <Drawer.Positioner>
-          <Drawer.Content>
+          <Drawer.Content bg="bg.panel">
             <Drawer.Header>
               <Drawer.Title>Notificaciones</Drawer.Title>
             </Drawer.Header>

@@ -1,5 +1,6 @@
-import { Button, Container, Field, Heading, Input, Stack, Text } from "@chakra-ui/react";
+import { Button, Container, Field, Input, Stack, Text } from "@chakra-ui/react";
 import { type FormEvent, useState } from "react";
+import { Brand } from "./Brand";
 import { supabase } from "../lib/supabase";
 
 export function Login() {
@@ -21,7 +22,7 @@ export function Login() {
     <Container maxW="sm" py="16">
       <form onSubmit={submit}>
         <Stack gap="4">
-          <Heading>casadarwin</Heading>
+          <Brand size="xl" />
           <Field.Root required>
             <Field.Label>Email</Field.Label>
             <Input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />

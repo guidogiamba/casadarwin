@@ -51,7 +51,7 @@ export function Wishlist({ items, run, invoke }: { items: WishlistItem[]; run: R
       </Center>
     );
     return (
-      <Box key={item.id} borderWidth="1px" borderRadius="lg" overflow="hidden" opacity={item.bought ? 0.6 : 1}>
+      <Box key={item.id} bg="bg.panel" borderWidth="1px" borderRadius="lg" overflow="hidden" opacity={item.bought ? 0.6 : 1}>
         {item.link ? (
           <Link href={item.link} target="_blank" rel="noreferrer" display="block" aria-label={`Ver ${item.name}`}>
             {photo}
