@@ -1,7 +1,8 @@
 import { Box, Button, Center, Checkbox, Heading, HStack, IconButton, Image, Input, Link, Separator, SimpleGrid, Stack, Text } from "@chakra-ui/react";
 import { type FormEvent, useState } from "react";
-import { LuGift, LuTrash2 } from "react-icons/lu";
+import { LuCamera, LuGift, LuTrash2 } from "react-icons/lu";
 import { BottomSheet } from "../components/BottomSheet";
+import { PhotoPicker } from "../components/PhotoPicker";
 import type { WishlistItem } from "../lib/types";
 import type { Invoke, Write } from "../lib/useHouseData";
 
@@ -9,6 +10,8 @@ export function Wishlist({ items, write, invoke }: { items: WishlistItem[]; writ
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const [link, setLink] = useState("");
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [photoFor, setPhotoFor] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
@@ -23,14 +26,15 @@ export function Wishlist({ items, write, invoke }: { items: WishlistItem[]; writ
   async function add(event: FormEvent) {
     event.preventDefault();
     if (!name.trim()) return;
-    const item = { id: crypto.randomUUID(), name: name.trim(), estimated_price: price ? Number(price) : null, link: link.trim() || null };
+    const item = { id: crypto.randomUUID(), name: name.trim(), estimated_price: price ? Number(price) : null, link: link.trim() || null, image_url: photo };
     setSaveFailed(false);
     setAdding(false);
     setName("");
     setPrice("");
     setLink("");
+    setPhoto(null);
     if (await write({ table: "wishlist_items", op: "insert", rows: [item] })) {
-      if (item.link) await findPhoto(item.id);
+      if (item.link && !item.image_url) await findPhoto(item.id);
       return;
     }
     setSaveFailed(true);
@@ -38,7 +42,14 @@ export function Wishlist({ items, write, invoke }: { items: WishlistItem[]; writ
     setName(item.name);
     setPrice(price);
     setLink(item.link ?? "");
+    setPhoto(item.image_url);
   }
+
+  const setImage = (id: string, image_url: string | null) => {
+    setPhotoFor(null);
+    void write({ table: "wishlist_items", op: "update", match: { id }, values: { image_url } });
+  };
+  const photoItem = items.find((i) => i.id === photoFor);
 
   const card = (item: WishlistItem) => {
     const photo = item.image_url ? (
@@ -58,13 +69,28 @@ export function Wishlist({ items, write, invoke }: { items: WishlistItem[]; writ
     );
     return (
       <Box key={item.id} bg="bg.panel" borderWidth="1px" borderRadius="lg" overflow="hidden" opacity={item.bought ? 0.6 : 1}>
-        {item.link ? (
-          <Link href={item.link} target="_blank" rel="noreferrer" display="block" aria-label={`Ver ${item.name}`}>
-            {photo}
-          </Link>
-        ) : (
-          photo
-        )}
+        <Box position="relative">
+          {item.link ? (
+            <Link href={item.link} target="_blank" rel="noreferrer" display="block" aria-label={`Ver ${item.name}`}>
+              {photo}
+            </Link>
+          ) : (
+            photo
+          )}
+          <IconButton
+            aria-label={`Foto de ${item.name}`}
+            size="xs"
+            position="absolute"
+            top="1.5"
+            right="1.5"
+            bg="bg.panel"
+            color="fg"
+            borderWidth="1px"
+            onClick={() => setPhotoFor(item.id)}
+          >
+            <LuCamera />
+          </IconButton>
+        </Box>
         <Stack p="2" gap="1">
           <Text fontWeight="medium" lineClamp="2">
             {item.name}
@@ -136,10 +162,31 @@ export function Wishlist({ items, write, invoke }: { items: WishlistItem[]; writ
               value={link}
               onChange={(e) => setLink(e.target.value)}
             />
+            <PhotoPicker onPick={setPhoto} />
+            {photo && (
+              <HStack>
+                <Image src={photo} alt="Foto elegida" boxSize="20" objectFit="contain" bg="white" borderRadius="md" />
+                <Button type="button" variant="ghost" size="sm" onClick={() => setPhoto(null)}>
+                  Quitar foto
+                </Button>
+              </HStack>
+            )}
             {saveFailed && <Text color="fg.error">No se pudo guardar. Probá de nuevo.</Text>}
             <Button type="submit">Agregar</Button>
           </Stack>
         </form>
+      </BottomSheet>
+      <BottomSheet title={`Foto de ${photoItem?.name ?? ""}`} open={photoItem !== undefined} onOpenChange={(open) => !open && setPhotoFor(null)}>
+        {photoItem && (
+          <Stack gap="3">
+            <PhotoPicker onPick={(picked) => setImage(photoItem.id, picked)} />
+            {photoItem.image_url && (
+              <Button variant="ghost" colorPalette="rug" onClick={() => setImage(photoItem.id, null)}>
+                Quitar foto
+              </Button>
+            )}
+          </Stack>
+        )}
       </BottomSheet>
       {bought.length > 0 && (
         <Stack gap="2">

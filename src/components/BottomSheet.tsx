@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 
 type Props = {
   title: string;
-  trigger: string;
+  /** Texto del botón que la abre; sin él, se abre solo desde afuera. */
+  trigger?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   children: ReactNode;
@@ -12,9 +13,11 @@ type Props = {
 export function BottomSheet({ title, trigger, open, onOpenChange, children }: Props) {
   return (
     <Drawer.Root placement="bottom" open={open} onOpenChange={(e) => onOpenChange(e.open)}>
-      <Drawer.Trigger asChild>
-        <Button>{trigger}</Button>
-      </Drawer.Trigger>
+      {trigger && (
+        <Drawer.Trigger asChild>
+          <Button>{trigger}</Button>
+        </Drawer.Trigger>
+      )}
       <Portal>
         <Drawer.Backdrop />
         <Drawer.Positioner>
