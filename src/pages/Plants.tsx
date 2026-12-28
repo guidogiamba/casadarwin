@@ -1,4 +1,4 @@
-import { Button, Heading, HStack, Input, Stack, Text } from "@chakra-ui/react";
+import { Button, CloseButton, Drawer, Heading, HStack, Input, Portal, Separator, Stack, Text } from "@chakra-ui/react";
 import { type FormEvent, useState } from "react";
 import { PlantRow } from "../components/PlantRow";
 import { Select } from "../components/Select";
@@ -24,6 +24,8 @@ export function Plants({ statuses, waterings, members, today, run, invoke, onWat
   const [responsible, setResponsible] = useState("");
   const [searching, setSearching] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
   const [frequency, setFrequency] = useState("");
   const selected = statuses.find((s) => s.plant.id === selectedId);
 
@@ -48,7 +50,10 @@ export function Plants({ statuses, waterings, members, today, run, invoke, onWat
       .insert({ name: name.trim(), responsible_id: responsible, frequency_days: Number(frequency) })
       .select("id")
       .single();
-    if (!(await run(Promise.resolve(insert)))) return;
+    const saved = await run(Promise.resolve(insert));
+    setSaveFailed(!saved);
+    if (!saved) return;
+    setAdding(false);
     setName("");
     setResponsible("");
     setFrequency("");
@@ -122,7 +127,13 @@ export function Plants({ statuses, waterings, members, today, run, invoke, onWat
   return (
     <Stack gap="4">
       <Heading size="lg">Plantas</Heading>
-      {statuses.length > 0 && <WeekCalendar days={weekSchedule(statuses, today)} />}
+      <Separator />
+      {statuses.length > 0 && (
+        <>
+          <WeekCalendar days={weekSchedule(statuses, today)} />
+          <Separator />
+        </>
+      )}
       {searching && <Text color="fg.muted">Buscando consejos…</Text>}
       {notice && <Text color="fg.muted">{notice}</Text>}
       <Stack gap="0">
@@ -138,26 +149,46 @@ export function Plants({ statuses, waterings, members, today, run, invoke, onWat
         ))}
         {statuses.length === 0 && <Text color="fg.muted">Todavía no hay plantas.</Text>}
       </Stack>
-      <form onSubmit={add}>
-        <Stack gap="2">
-          <Heading size="sm">Nueva planta</Heading>
-          <Input placeholder="Nombre" aria-label="Nombre" required value={name} onChange={(e) => setName(e.target.value)} />
-          <Select label="Responsable" value={responsible} options={memberOptions} onChange={setResponsible} />
-          <Input
-            type="number"
-            min="1"
-            max="365"
-            required
-            placeholder="Regar cada cuántos días"
-            aria-label="Frecuencia en días"
-            value={frequency}
-            onChange={(e) => setFrequency(e.target.value)}
-          />
-          <Button type="submit" disabled={!responsible}>
-            Agregar planta
-          </Button>
-        </Stack>
-      </form>
+      <Drawer.Root placement="bottom" open={adding} onOpenChange={(e) => setAdding(e.open)}>
+        <Drawer.Trigger asChild>
+          <Button>+ Nueva planta</Button>
+        </Drawer.Trigger>
+        <Portal>
+          <Drawer.Backdrop />
+          <Drawer.Positioner>
+            <Drawer.Content bg="bg.panel" borderTopRadius="2xl" maxH="90dvh">
+              <Drawer.Header>
+                <Drawer.Title>Nueva planta</Drawer.Title>
+              </Drawer.Header>
+              <Drawer.Body pb="calc(1.5rem + env(safe-area-inset-bottom))">
+                <form onSubmit={add}>
+                  <Stack gap="3">
+                    <Input placeholder="Nombre" aria-label="Nombre" required value={name} onChange={(e) => setName(e.target.value)} />
+                    <Select label="Responsable" value={responsible} options={memberOptions} onChange={setResponsible} />
+                    <Input
+                      type="number"
+                      min="1"
+                      max="365"
+                      required
+                      placeholder="Regar cada cuántos días"
+                      aria-label="Frecuencia en días"
+                      value={frequency}
+                      onChange={(e) => setFrequency(e.target.value)}
+                    />
+                    {saveFailed && <Text color="fg.error">No se pudo guardar. Probá de nuevo.</Text>}
+                    <Button type="submit" disabled={!responsible}>
+                      Agregar planta
+                    </Button>
+                  </Stack>
+                </form>
+              </Drawer.Body>
+              <Drawer.CloseTrigger asChild>
+                <CloseButton size="sm" />
+              </Drawer.CloseTrigger>
+            </Drawer.Content>
+          </Drawer.Positioner>
+        </Portal>
+      </Drawer.Root>
     </Stack>
   );
 }
