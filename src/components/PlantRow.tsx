@@ -1,7 +1,7 @@
-import { Badge, Box, Button, Center, HStack, Image, Text } from "@chakra-ui/react";
-import { LuSprout } from "react-icons/lu";
+import { Badge, Box, Button, HStack, Text } from "@chakra-ui/react";
 import type { Member } from "../lib/types";
 import { statusLabel, type PlantStatus } from "../lib/watering";
+import { PlantIcon } from "./PlantIcon";
 import { ResponsibleBadge } from "./ResponsibleBadge";
 
 type Props = {
@@ -20,15 +20,7 @@ export function PlantRow({ status, today, members, onWater, onOpen }: Props) {
 
   return (
     <HStack justify="space-between" py="3" borderBottomWidth="1px">
-      {/* En el detalle la foto va grande, así que acá no se repite. */}
-      {onOpen &&
-        (plant.image_url ? (
-          <Image src={plant.image_url} alt="" boxSize="14" flexShrink="0" objectFit="cover" borderRadius="lg" onClick={onOpen} />
-        ) : (
-          <Center boxSize="14" flexShrink="0" bg="bg.muted" color="fg.muted" borderRadius="lg" fontSize="xl" onClick={onOpen}>
-            <LuSprout />
-          </Center>
-        ))}
+      {onOpen && <PlantIcon name={plant.name} onClick={onOpen} />}
       <Box
         as={onOpen ? "button" : "div"}
         textAlign="start"
@@ -46,7 +38,7 @@ export function PlantRow({ status, today, members, onWater, onOpen }: Props) {
           )}
         </HStack>
         <HStack mt="1.5">
-          <ResponsibleBadge members={members} id={plant.responsible_id} />
+          {plant.responsible_id && <ResponsibleBadge members={members} id={plant.responsible_id} />}
           <Text textStyle="sm" color="fg.muted">
             Cada {plant.frequency_days} días
           </Text>
