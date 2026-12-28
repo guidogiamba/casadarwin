@@ -1,4 +1,4 @@
-# casadarwin
+# darwincasa
 
 Webapp para organizar cosas de la casa, compartida entre dos personas.
 

@@ -8,7 +8,7 @@ Muestra solo lo que hay para hacer en el día.
 
 ```
 +------------------------------+
-| casadarwin            (2) !  |
+| darwincasa            (2) !  |
 +------------------------------+
 | Para hoy                     |
 |                              |

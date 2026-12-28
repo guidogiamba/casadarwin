@@ -6,9 +6,9 @@ export function Brand({ size = "md" }: { size?: "md" | "xl" }) {
     <HStack gap="2">
       <Image src="/logo-mark.svg" alt="" h={size === "xl" ? "16" : "9"} />
       <Heading size={size === "xl" ? "3xl" : "lg"}>
-        casa
+        darwin
         <Text as="span" color="sofa.600">
-          darwin
+          casa
         </Text>
       </Heading>
     </HStack>

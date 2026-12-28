@@ -1,4 +1,4 @@
-# casadarwin
+# darwincasa
 
 Webapp casera (súper, compras para la casa y riego de plantas) para dos usuarios. Ver `docs/bosquejos.md`.
 
