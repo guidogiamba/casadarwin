@@ -1,6 +1,7 @@
 import { Box, Button, Checkbox, Heading, HStack, IconButton, Input, Menu, Portal, Separator, Stack, Text } from "@chakra-ui/react";
 import { type FormEvent, useState } from "react";
 import { LuEllipsisVertical, LuX } from "react-icons/lu";
+import { floatUp, pop } from "../lib/animations";
 import { BottomSheet } from "../components/BottomSheet";
 import { ResponsibleBadge } from "../components/ResponsibleBadge";
 import { Select } from "../components/Select";
@@ -30,6 +31,9 @@ export function Shopping({ items, staples, recipes, members, run }: Props) {
   const [adding, setAdding] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
   const table = () => supabase!.from("shopping_items");
+  // Fijos recién mandados (muestran ✓ un instante) y cuántos "+1" salieron.
+  const [justAdded, setJustAdded] = useState<string[]>([]);
+  const [plusOnes, setPlusOnes] = useState(0);
 
   const staplesTable = () => supabase!.from("staples");
   const stapleFor = (item: ShoppingItem) => staples.find((s) => matches(item, s, staples));
@@ -165,24 +169,28 @@ export function Shopping({ items, staples, recipes, members, run }: Props) {
     </BottomSheet>
   );
 
+  const addStaple = (staple: Staple) =>
+    once(async () => {
+      const ok = await run(table().insert({ name: staple.name, category: staple.category, quantity: staple.quantity, unit: staple.unit }));
+      if (!ok) return;
+      setPlusOnes((n) => n + 1);
+      setJustAdded((ids) => [...ids, staple.id]);
+      setTimeout(() => setJustAdded((ids) => ids.filter((id) => id !== staple.id)), 600);
+    }, staple.id);
+
   const stapleRow = (staple: Staple) => (
     <HStack key={staple.id} justify="space-between" py="2" borderBottomWidth="1px">
       <Text flex="1">{itemLabel(staple.name, staple.quantity, staple.unit)}</Text>
-      {isListed(staple) ? (
+      {justAdded.includes(staple.id) ? (
+        <Button key="added" ref={pop} size="sm" aria-label={`${staple.name} agregado`}>
+          ✓
+        </Button>
+      ) : isListed(staple) ? (
         <Text textStyle="sm" color="fg.muted">
           En la lista ✓
         </Text>
       ) : (
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() =>
-            void once(
-              () => run(table().insert({ name: staple.name, category: staple.category, quantity: staple.quantity, unit: staple.unit })),
-              staple.id,
-            )
-          }
-        >
+        <Button key="add" size="sm" variant="outline" onClick={() => void addStaple(staple)}>
           Agregar
         </Button>
       )}
@@ -202,8 +210,13 @@ export function Shopping({ items, staples, recipes, members, run }: Props) {
       <Heading size="lg">Súper</Heading>
       <HStack>
         {views.map(([value, label, count]) => (
-          <Button key={value} flex="1" size="sm" variant={view === value ? "solid" : "outline"} aria-pressed={view === value} onClick={() => setView(value)}>
+          <Button key={value} flex="1" position="relative" size="sm" variant={view === value ? "solid" : "outline"} aria-pressed={view === value} onClick={() => setView(value)}>
             {label} ({count})
+            {value === "general" && plusOnes > 0 && (
+              <Box as="span" key={plusOnes} ref={floatUp} aria-hidden position="absolute" top="0" right="2" opacity="0" color="sofa.700" fontWeight="bold" pointerEvents="none">
+                +1
+              </Box>
+            )}
           </Button>
         ))}
       </HStack>
