@@ -68,7 +68,7 @@ export function House({ userId }: { userId: string }) {
           <Today data={data} statuses={statuses} onGo={setTab} />
         </Tabs.Content>
         <Tabs.Content value="shopping">
-          <Shopping items={data.shopping} recipes={data.recipes} run={run} />
+          <Shopping items={data.shopping} staples={data.staples} recipes={data.recipes} members={data.members} run={run} />
         </Tabs.Content>
         <Tabs.Content value="recipes">
           <Recipes recipes={data.recipes} shopping={data.shopping} run={run} />

@@ -32,6 +32,15 @@ export type Recipe = {
   created_at: string;
 };
 
+export type Staple = {
+  id: string;
+  name: string;
+  category: Category;
+  quantity: number;
+  unit: string;
+  created_at: string;
+};
+
 export type WishlistItem = {
   id: string;
   name: string;

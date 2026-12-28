@@ -1,12 +1,14 @@
 import { Box, Button, Checkbox, Heading, HStack, IconButton, Input, Menu, Portal, Separator, Stack, Text } from "@chakra-ui/react";
 import { type FormEvent, useState } from "react";
-import { LuEllipsisVertical } from "react-icons/lu";
+import { LuEllipsisVertical, LuX } from "react-icons/lu";
 import { BottomSheet } from "../components/BottomSheet";
+import { ResponsibleBadge } from "../components/ResponsibleBadge";
 import { Select } from "../components/Select";
 import { categories } from "../lib/categories";
 import { itemLabel, units } from "../lib/quantity";
+import { sameName } from "../lib/staples";
 import { supabase } from "../lib/supabase";
-import type { Category, Recipe, ShoppingItem } from "../lib/types";
+import type { Category, Member, Recipe, ShoppingItem, Staple } from "../lib/types";
 import type { Run } from "../lib/useHouseData";
 import { useOnce } from "../lib/useOnce";
 
@@ -14,10 +16,10 @@ const title = (c: (typeof categories)[number]) => (c.emoji ? `${c.emoji} ${c.lab
 const options = categories.map((c) => ({ value: c.value, label: title(c) }));
 const SHOW_BOUGHT = "showBought";
 
-type Props = { items: ShoppingItem[]; recipes: Recipe[]; run: Run };
+type Props = { items: ShoppingItem[]; staples: Staple[]; recipes: Recipe[]; members: Member[]; run: Run };
 
-export function Shopping({ items, recipes, run }: Props) {
-  const [view, setView] = useState<"general" | "recipes">("general");
+export function Shopping({ items, staples, recipes, members, run }: Props) {
+  const [view, setView] = useState<"general" | "staples" | "recipes">("general");
   const [name, setName] = useState("");
   const [quantity, setQuantity] = useState("1");
   const [unit, setUnit] = useState("unit");
@@ -29,10 +31,15 @@ export function Shopping({ items, recipes, run }: Props) {
   const [saveFailed, setSaveFailed] = useState(false);
   const table = () => supabase!.from("shopping_items");
 
+  const staplesTable = () => supabase!.from("staples");
+  const stapleFor = (itemName: string) => staples.find((s) => sameName(s.name, itemName));
+  const isListed = (itemName: string) => items.some((i) => !i.recipe_id && !i.bought && sameName(i.name, itemName));
+
   async function add(event: FormEvent) {
     event.preventDefault();
     if (!name.trim()) return;
-    const ok = await run(table().insert({ name: name.trim(), quantity: Number(quantity) || 1, unit, category }));
+    const values = { name: name.trim(), quantity: Number(quantity) || 1, unit, category };
+    const ok = await run((view === "staples" ? staplesTable() : table()).insert(values));
     setSaveFailed(!ok);
     if (ok) {
       setAdding(false);
@@ -62,9 +69,22 @@ export function Shopping({ items, recipes, run }: Props) {
             {item.detail && <Text as="span" color="fg.muted"> · {item.detail}</Text>}
           </Checkbox.Label>
         </Checkbox.Root>
+        {!item.recipe_id && item.added_by && <ResponsibleBadge members={members} id={item.added_by} />}
         <Menu.Root
           onSelect={({ value }) => {
             if (value === "category") setEditing(item.id);
+            if (value === "staple") {
+              const staple = stapleFor(item.name);
+              void once(
+                () =>
+                  run(
+                    staple
+                      ? staplesTable().delete().eq("id", staple.id)
+                      : staplesTable().insert({ name: item.name, category: item.category, quantity: item.quantity, unit: item.unit ?? "unit" }),
+                  ),
+                item.name,
+              );
+            }
             if (value === "delete") void run(table().delete().eq("id", item.id));
           }}
         >
@@ -76,6 +96,9 @@ export function Shopping({ items, recipes, run }: Props) {
           <Portal>
             <Menu.Positioner>
               <Menu.Content bg="bg.panel">
+                {!item.recipe_id && (
+                  <Menu.Item value="staple">{stapleFor(item.name) ? "Quitar de Fijos" : "Agregar a Fijos"}</Menu.Item>
+                )}
                 <Menu.Item value="category">Editar categoría</Menu.Item>
                 <Menu.Item value="delete" color="fg.error">
                   Borrar
@@ -111,8 +134,68 @@ export function Shopping({ items, recipes, run }: Props) {
   const bought = shown.filter((i) => i.bought);
   const views = [
     ["general", "Lista", pending.length],
-    ["recipes", "Para recetas", forRecipes.filter((i) => !i.bought).length],
+    ["staples", "Fijos", staples.length],
+    ["recipes", "Recetas", forRecipes.filter((i) => !i.bought).length],
   ] as const;
+
+  const addLabel = view === "staples" ? "Agregar fijo" : "Agregar producto";
+  const addSheet = (
+    <BottomSheet title={addLabel} trigger={addLabel} open={adding} onOpenChange={setAdding}>
+      <form onSubmit={(e) => { e.preventDefault(); void once(() => add(e)); }}>
+        <Stack gap="3">
+          <Input placeholder={view === "staples" ? "Qué compran siempre" : "Qué falta"} aria-label="Item" required value={name} onChange={(e) => setName(e.target.value)} />
+          <Select label="Categoría" value={category} options={options} onChange={setCategory} />
+          <HStack>
+            <Input
+              type="number"
+              min="0.01"
+              step="any"
+              inputMode="decimal"
+              aria-label="Cantidad"
+              flex="1"
+              value={quantity}
+              onChange={(e) => setQuantity(e.target.value)}
+            />
+            <Select label="Unidad" value={unit} options={units} onChange={setUnit} />
+          </HStack>
+          {saveFailed && <Text color="fg.error">No se pudo guardar. Probá de nuevo.</Text>}
+          <Button type="submit" loading={saving}>Agregar</Button>
+        </Stack>
+      </form>
+    </BottomSheet>
+  );
+
+  const stapleRow = (staple: Staple) => (
+    <HStack key={staple.id} justify="space-between" py="2" borderBottomWidth="1px">
+      <Text flex="1">{itemLabel(staple.name, staple.quantity, staple.unit)}</Text>
+      {isListed(staple.name) ? (
+        <Text textStyle="sm" color="fg.muted">
+          En la lista ✓
+        </Text>
+      ) : (
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() =>
+            void once(
+              () => run(table().insert({ name: staple.name, category: staple.category, quantity: staple.quantity, unit: staple.unit })),
+              staple.id,
+            )
+          }
+        >
+          Agregar
+        </Button>
+      )}
+      <IconButton
+        aria-label={`Quitar ${staple.name} de Fijos`}
+        size="sm"
+        variant="ghost"
+        onClick={() => window.confirm(`¿Quitar ${staple.name} de Fijos?`) && void run(staplesTable().delete().eq("id", staple.id))}
+      >
+        <LuX />
+      </IconButton>
+    </HStack>
+  );
 
   return (
     <Stack gap="4">
@@ -141,29 +224,25 @@ export function Shopping({ items, recipes, run }: Props) {
           })}
           {pending.length === 0 && <Text color="fg.muted">La lista está vacía.</Text>}
         </Stack>
-        <BottomSheet title="Agregar producto" trigger="Agregar producto" open={adding} onOpenChange={setAdding}>
-          <form onSubmit={(e) => { e.preventDefault(); void once(() => add(e)); }}>
-            <Stack gap="3">
-              <Input placeholder="Qué falta" aria-label="Item" required value={name} onChange={(e) => setName(e.target.value)} />
-              <Select label="Categoría" value={category} options={options} onChange={setCategory} />
-              <HStack>
-                <Input
-                  type="number"
-                  min="0.01"
-                  step="any"
-                  inputMode="decimal"
-                  aria-label="Cantidad"
-                  flex="1"
-                  value={quantity}
-                  onChange={(e) => setQuantity(e.target.value)}
-                />
-                <Select label="Unidad" value={unit} options={units} onChange={setUnit} />
-              </HStack>
-              {saveFailed && <Text color="fg.error">No se pudo guardar. Probá de nuevo.</Text>}
-              <Button type="submit" loading={saving}>Agregar</Button>
-            </Stack>
-          </form>
-        </BottomSheet>
+        {addSheet}
+        </>
+      ) : view === "staples" ? (
+        <>
+          <Stack gap="0">
+            {categories.map((c) => {
+              const group = staples.filter((x) => x.category === c.value);
+              return (
+                group.length > 0 && (
+                  <Stack key={c.value} gap="0" pb="3">
+                    <Heading size="sm">{title(c)}</Heading>
+                    {group.map(stapleRow)}
+                  </Stack>
+                )
+              );
+            })}
+            {staples.length === 0 && <Text color="fg.muted">Sumá acá lo que compran siempre.</Text>}
+          </Stack>
+          {addSheet}
         </>
       ) : (
         <Stack gap="0">
@@ -181,7 +260,7 @@ export function Shopping({ items, recipes, run }: Props) {
           {forRecipes.every((i) => i.bought) && <Text color="fg.muted">Nada para recetas. Sumalo desde Recetas.</Text>}
         </Stack>
       )}
-      {bought.length > 0 && (
+      {view !== "staples" && bought.length > 0 && (
         <Stack gap="0">
           <Button variant="ghost" alignSelf="flex-start" aria-expanded={showBought} onClick={toggleBought}>
             {showBought ? "Ocultar" : "Mostrar"} comprados ({bought.length})

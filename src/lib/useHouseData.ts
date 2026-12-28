@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "./supabase";
-import type { Member, Plant, Recipe, ShoppingItem, Watering, WishlistItem } from "./types";
+import type { Member, Plant, Recipe, ShoppingItem, Staple, Watering, WishlistItem } from "./types";
 
 export type HouseData = {
   members: Member[];
@@ -9,9 +9,10 @@ export type HouseData = {
   plants: Plant[];
   waterings: Watering[];
   recipes: Recipe[];
+  staples: Staple[];
 };
 
-const empty: HouseData = { members: [], shopping: [], wishlist: [], plants: [], waterings: [], recipes: [] };
+const empty: HouseData = { members: [], shopping: [], wishlist: [], plants: [], waterings: [], recipes: [], staples: [] };
 
 export function useHouseData() {
   const [data, setData] = useState<HouseData>(empty);
@@ -20,15 +21,16 @@ export function useHouseData() {
 
   const reload = useCallback(async () => {
     if (!supabase) return;
-    const [members, shopping, wishlist, plants, waterings, recipes] = await Promise.all([
+    const [members, shopping, wishlist, plants, waterings, recipes, staples] = await Promise.all([
       supabase.from("members").select("*"),
       supabase.from("shopping_items").select("*").order("created_at"),
       supabase.from("wishlist_items").select("*").order("created_at"),
       supabase.from("plants").select("*").order("name"),
       supabase.from("waterings").select("*").order("watered_on", { ascending: false }),
       supabase.from("recipes").select("*").order("name"),
+      supabase.from("staples").select("*").order("name"),
     ]);
-    const failed = [members, shopping, wishlist, plants, waterings, recipes].find((r) => r.error);
+    const failed = [members, shopping, wishlist, plants, waterings, recipes, staples].find((r) => r.error);
     if (failed?.error) {
       setError(failed.error.message);
     } else {
@@ -40,6 +42,7 @@ export function useHouseData() {
         plants: plants.data as Plant[],
         waterings: waterings.data as Watering[],
         recipes: recipes.data as Recipe[],
+        staples: staples.data as Staple[],
       });
     }
     setLoading(false);
