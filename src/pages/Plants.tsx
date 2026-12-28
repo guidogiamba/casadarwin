@@ -1,19 +1,19 @@
-import { Button, Circle, Heading, HStack, Image, Input, Separator, Stack, Text } from "@chakra-ui/react";
+import { Button, Heading, HStack, Image, Input, Separator, Stack, Text } from "@chakra-ui/react";
 import { type FormEvent, useState } from "react";
 import { BottomSheet } from "../components/BottomSheet";
 import { PhotoPicker } from "../components/PhotoPicker";
 import { PlantCare } from "../components/PlantCare";
 import { PlantRow } from "../components/PlantRow";
-import { SectionTitle } from "../components/SectionTitle";
 import { Select } from "../components/Select";
 import { WeekCalendar } from "../components/WeekCalendar";
 import type { Member, Watering } from "../lib/types";
 import type { Invoke, Write } from "../lib/useHouseData";
 import { formatDate, weekSchedule, type PlantStatus } from "../lib/watering";
 
-const places = [
-  { value: "outdoor", title: "☀️ Exterior", tint: "#F3E3C3" },
-  { value: "indoor", title: "🏠 Interior", tint: "#E6E9DA" },
+const filters = [
+  { value: "all", label: "Todas" },
+  { value: "outdoor", label: "Exterior" },
+  { value: "indoor", label: "Interior" },
 ];
 const placeOptions = [
   { value: "indoor", label: "Interior" },
@@ -157,57 +157,50 @@ export function Plants({ statuses, waterings, members, today, write, invoke, onW
   return (
     <Stack gap="4">
       <Heading size="3xl">Plantas</Heading>
-      <Separator />
+      {statuses.length > 0 && (
+        <HStack gap="2">
+          {filters.map(({ value, label }) => (
+            <Button
+              key={value}
+              size="sm"
+              h="9"
+              px="4"
+              borderRadius="full"
+              variant="outline"
+              bg={filter === value ? "sofa.200" : "transparent"}
+              borderColor={filter === value ? "sofa.200" : "border"}
+              color={filter === value ? "sofa.900" : "fg.muted"}
+              aria-pressed={filter === value}
+              onClick={() => {
+                setFilter(value);
+                localStorage.setItem("plantPlace", value);
+              }}
+            >
+              {label}
+            </Button>
+          ))}
+        </HStack>
+      )}
       {statuses.length > 0 && (
         <>
-          <HStack>
-            {[{ value: "all", label: "Todas" }, { value: "outdoor", label: "Exterior" }, { value: "indoor", label: "Interior" }].map(({ value, label }) => (
-              <Button
-                key={value}
-                flex="1"
-                size="sm"
-                px="1"
-                gap="1.5"
-                variant={filter === value ? "solid" : "outline"}
-                aria-pressed={filter === value}
-                onClick={() => {
-                  setFilter(value);
-                  localStorage.setItem("plantPlace", value);
-                }}
-              >
-                {label}
-                <Circle as="span" size="5" bg={filter === value ? "bg" : "sofa.100"} color="sofa.800" fontSize="2xs" fontVariantNumeric="tabular-nums">
-                  {statuses.filter((s) => inPlace(s, value)).length}
-                </Circle>
-              </Button>
-            ))}
-          </HStack>
           <WeekCalendar days={weekSchedule(shown, today)} />
           <Separator />
         </>
       )}
       {searching && <Text color="fg.muted">Buscando consejos…</Text>}
       {notice && <Text color="fg.muted">{notice}</Text>}
-      {places.map(({ value, title, tint }) => {
-        const group = shown.filter((s) => inPlace(s, value));
-        return (
-          group.length > 0 && (
-            <Stack key={value} gap="0" pb="3">
-              <SectionTitle tint={tint}>{title}</SectionTitle>
-              {group.map((status) => (
-                <PlantRow
-                  key={status.plant.id}
-                  status={status}
-                  today={today}
-                  members={members}
-                  onWater={() => onWater(status.plant.id)}
-                  onOpen={() => setSelectedId(status.plant.id)}
-                />
-              ))}
-            </Stack>
-          )
-        );
-      })}
+      <Stack gap="0">
+        {shown.map((status) => (
+          <PlantRow
+            key={status.plant.id}
+            status={status}
+            today={today}
+            members={members}
+            onWater={() => onWater(status.plant.id)}
+            onOpen={() => setSelectedId(status.plant.id)}
+          />
+        ))}
+      </Stack>
       {statuses.length === 0 && <Text color="fg.muted">Todavía no hay plantas.</Text>}
       <BottomSheet title="Agregar planta" trigger="Agregar planta" open={adding} onOpenChange={setAdding}>
                 <form onSubmit={(e) => void add(e)}>

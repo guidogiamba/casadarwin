@@ -40,6 +40,15 @@ describe("watering", () => {
     ]);
   });
 
+  it("regar antes de tiempo reinicia la cuenta desde ese día", () => {
+    const [status] = plantStatuses(
+      [plant("potus", 5)],
+      [watering("potus", "2026-12-27"), watering("potus", "2026-12-29")],
+      "2026-12-29",
+    );
+    expect([status.nextDate, status.daysLeft]).toEqual(["2027-01-03", 5]);
+  });
+
   it("arma la etiqueta", () => {
     expect([-2, 0, 3].map(statusLabel)).toEqual(["Atrasada 2d", "Hoy", "En 3d"]);
   });

@@ -30,18 +30,25 @@ export function PlantRow({ status, today, members, onWater, onOpen }: Props) {
       >
         <HStack flexWrap="wrap">
           <Text fontWeight="medium">{plant.name}</Text>
-          <Badge {...tone}>{statusLabel(daysLeft)}</Badge>
           {plant.alert && (
             <Badge bg="rug.600" color="white">
               ⚠️ Cuidado
             </Badge>
           )}
         </HStack>
-        <HStack mt="1.5">
+        <HStack mt="1.5" flexWrap="wrap">
+          <Badge {...tone}>{statusLabel(daysLeft)}</Badge>
+          {onOpen && (
+            <Badge variant="outline" borderRadius="full" px="2" color="fg.muted">
+              {plant.outdoor ? "☀️ Exterior" : "🏠 Interior"}
+            </Badge>
+          )}
           {plant.responsible_id && <ResponsibleBadge members={members} id={plant.responsible_id} />}
-          <Text textStyle="sm" color="fg.muted">
-            Cada {plant.frequency_days} días
-          </Text>
+          {!onOpen && (
+            <Text textStyle="sm" color="fg.muted">
+              Cada {plant.frequency_days} días
+            </Text>
+          )}
         </HStack>
         {onOpen && plant.alert && plant.notes && (
           <Text mt="1" textStyle="sm" color="rug.700" lineClamp="1">
