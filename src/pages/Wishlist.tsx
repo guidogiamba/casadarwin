@@ -115,7 +115,7 @@ export function Wishlist({ items, run, invoke }: { items: WishlistItem[]; run: R
       <SimpleGrid columns={2} gap="3">
         {pending.map(card)}
       </SimpleGrid>
-      <BottomSheet title="Nuevo deseo" trigger="+ Nuevo deseo" open={adding} onOpenChange={setAdding}>
+      <BottomSheet title="Agregar compra" trigger="+ Agregar compra" open={adding} onOpenChange={setAdding}>
         <form onSubmit={add}>
           <Stack gap="3">
             <Input placeholder="Qué queremos" aria-label="Nombre" required value={name} onChange={(e) => setName(e.target.value)} />

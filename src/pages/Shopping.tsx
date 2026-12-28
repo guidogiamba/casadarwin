@@ -136,7 +136,7 @@ export function Shopping({ items, recipes, run }: Props) {
           })}
           {pending.length === 0 && <Text color="fg.muted">La lista está vacía.</Text>}
         </Stack>
-        <BottomSheet title="Nueva cosa" trigger="+ Nueva cosa" open={adding} onOpenChange={setAdding}>
+        <BottomSheet title="Agregar producto" trigger="+ Agregar producto" open={adding} onOpenChange={setAdding}>
           <form onSubmit={add}>
             <Stack gap="3">
               <Input placeholder="Qué falta" aria-label="Item" required value={name} onChange={(e) => setName(e.target.value)} />
@@ -149,7 +149,7 @@ export function Shopping({ items, recipes, run }: Props) {
                 onChange={(e) => setQuantity(e.target.value)}
               />
               {saveFailed && <Text color="fg.error">No se pudo guardar. Probá de nuevo.</Text>}
-              <Button type="submit">Sumar</Button>
+              <Button type="submit">Agregar</Button>
             </Stack>
           </form>
         </BottomSheet>

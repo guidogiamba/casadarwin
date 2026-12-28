@@ -38,7 +38,7 @@ export function PlantRow({ status, today, members, onWater, onOpen }: Props) {
         </HStack>
       </Box>
       <Button size="sm" variant="outline" disabled={wateredToday} onClick={onWater}>
-        {wateredToday ? "Regada" : "Regué"}
+        {wateredToday ? "Regada" : "Regar"}
       </Button>
     </HStack>
   );

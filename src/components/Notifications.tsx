@@ -44,7 +44,7 @@ export function Notifications({ due, pendingShopping, onWater, onGoShopping }: P
                       <b>{plant.name}</b>: {daysLeft === 0 ? "regar hoy" : statusLabel(daysLeft).toLowerCase()}
                     </Text>
                     <Button size="sm" variant="outline" flexShrink="0" onClick={() => onWater(plant.id)}>
-                      Regué
+                      Regar
                     </Button>
                   </HStack>
                 ))}

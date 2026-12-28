@@ -117,7 +117,7 @@ export function Recipes({ recipes, shopping, run }: Props) {
           </Stack>
         ) : (
           <Button onClick={() => void read(selected.id)} loading={reading} loadingText="Leyendo la receta…">
-            {sent > 0 ? "Volver a leer la receta" : "Que Claude arme las compras"}
+            {sent > 0 ? "Volver a leer la receta" : "Armar las compras con Claude"}
           </Button>
         )}
         {notice && <Text color="fg.error">{notice}</Text>}
@@ -155,7 +155,7 @@ export function Recipes({ recipes, shopping, run }: Props) {
         })}
         {recipes.length === 0 && <Text color="fg.muted">Todavía no hay recetas.</Text>}
       </Stack>
-      <BottomSheet title="Nueva receta" trigger="+ Nueva receta" open={adding} onOpenChange={setAdding}>
+      <BottomSheet title="Agregar receta" trigger="+ Agregar receta" open={adding} onOpenChange={setAdding}>
         <form onSubmit={add}>
           <Stack gap="3">
             <Input placeholder="Nombre" aria-label="Nombre" required value={name} onChange={(e) => setName(e.target.value)} />
