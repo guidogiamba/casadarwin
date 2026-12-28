@@ -17,6 +17,17 @@ export type ShoppingItem = {
   quantity: number;
   category: Category;
   bought: boolean;
+  recipe_id?: string | null;
+  detail?: string | null;
+  added_by: string | null;
+  created_at: string;
+};
+
+export type Recipe = {
+  id: string;
+  name: string;
+  link: string | null;
+  content: string | null;
   added_by: string | null;
   created_at: string;
 };

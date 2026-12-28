@@ -1,6 +1,6 @@
 import { Box, Heading, HStack, Image, Separator, Stack, Text } from "@chakra-ui/react";
 import type { ReactNode } from "react";
-import { LuShoppingBag, LuShoppingCart, LuSprout } from "react-icons/lu";
+import { LuCookingPot, LuShoppingBag, LuShoppingCart, LuSprout } from "react-icons/lu";
 import { recentActivity, relativeDay } from "../lib/activity";
 import { categories } from "../lib/categories";
 import type { HouseData } from "../lib/useHouseData";
@@ -29,7 +29,8 @@ function Card({ icon, title, onClick, children }: { icon: ReactNode; title: stri
 
 export function Today({ data, statuses, onGo }: Props) {
   const next = statuses[0];
-  const pending = data.shopping.filter((i) => !i.bought);
+  const pending = data.shopping.filter((i) => !i.bought && !i.recipe_id);
+  const forRecipes = data.shopping.filter((i) => !i.bought && i.recipe_id).length;
   const byCategory = categories
     .map((c) => ({ ...c, count: pending.filter((i) => i.category === c.value).length }))
     .filter((c) => c.count > 0);
@@ -63,6 +64,13 @@ export function Today({ data, statuses, onGo }: Props) {
               ))}
             </HStack>
           )}
+        </Card>
+        <Card icon={<LuCookingPot />} title="Recetas" onClick={() => onGo("recipes")}>
+          <Text>
+            {data.recipes.length === 0
+              ? "Sin recetas anotadas."
+              : `${data.recipes.length} ${data.recipes.length === 1 ? "receta" : "recetas"}${forRecipes ? ` · ${forRecipes} por comprar` : ""}`}
+          </Text>
         </Card>
         <Card icon={<LuShoppingBag />} title="Wishlist" onClick={() => onGo("wishlist")}>
           {!lastWish ? (

@@ -1,6 +1,7 @@
 import { Box, Button, Center, Container, HStack, Spinner, Tabs, Text } from "@chakra-ui/react";
 import { useState } from "react";
-import { LuHouse, LuShoppingBag, LuShoppingCart, LuSprout } from "react-icons/lu";
+import { LuCookingPot, LuHouse, LuShoppingBag, LuShoppingCart, LuSprout } from "react-icons/lu";
+import { Recipes } from "../pages/Recipes";
 import { Plants } from "../pages/Plants";
 import { Shopping } from "../pages/Shopping";
 import { Today } from "../pages/Today";
@@ -15,6 +16,7 @@ const tabs = [
   ["today", "Casa", LuHouse],
   ["shopping", "Súper", LuShoppingCart],
   ["plants", "Plantas", LuSprout],
+  ["recipes", "Recetas", LuCookingPot],
   ["wishlist", "Wishlist", LuShoppingBag],
 ] as const;
 
@@ -45,7 +47,7 @@ export function House({ userId }: { userId: string }) {
           <HStack>
             <Notifications
               due={due}
-              pendingShopping={data.shopping.filter((i) => !i.bought).length}
+              pendingShopping={data.shopping.filter((i) => !i.bought && !i.recipe_id).length}
               onWater={water}
               onGoShopping={() => setTab("shopping")}
             />
@@ -64,7 +66,10 @@ export function House({ userId }: { userId: string }) {
           <Today data={data} statuses={statuses} onGo={setTab} />
         </Tabs.Content>
         <Tabs.Content value="shopping">
-          <Shopping items={data.shopping} run={run} />
+          <Shopping items={data.shopping} recipes={data.recipes} run={run} />
+        </Tabs.Content>
+        <Tabs.Content value="recipes">
+          <Recipes recipes={data.recipes} shopping={data.shopping} run={run} />
         </Tabs.Content>
         <Tabs.Content value="wishlist">
           <Wishlist items={data.wishlist} run={run} invoke={invoke} />

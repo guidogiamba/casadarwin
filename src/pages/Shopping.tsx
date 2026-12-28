@@ -5,14 +5,17 @@ import { BottomSheet } from "../components/BottomSheet";
 import { Select } from "../components/Select";
 import { categories } from "../lib/categories";
 import { supabase } from "../lib/supabase";
-import type { Category, ShoppingItem } from "../lib/types";
+import type { Category, Recipe, ShoppingItem } from "../lib/types";
 import type { Run } from "../lib/useHouseData";
 
 const title = (c: (typeof categories)[number]) => (c.emoji ? `${c.emoji} ${c.label}` : c.label);
 const options = categories.map((c) => ({ value: c.value, label: title(c) }));
 const SHOW_BOUGHT = "showBought";
 
-export function Shopping({ items, run }: { items: ShoppingItem[]; run: Run }) {
+type Props = { items: ShoppingItem[]; recipes: Recipe[]; run: Run };
+
+export function Shopping({ items, recipes, run }: Props) {
+  const [view, setView] = useState<"general" | "recipes">("general");
   const [name, setName] = useState("");
   const [quantity, setQuantity] = useState("1");
   const [category, setCategory] = useState<string>("none");
@@ -51,6 +54,7 @@ export function Shopping({ items, run }: { items: ShoppingItem[]; run: Run }) {
           <Checkbox.Control />
           <Checkbox.Label textDecoration={item.bought ? "line-through" : undefined}>
             {item.quantity > 1 ? `${item.name} x${item.quantity}` : item.name}
+            {item.detail && <Text as="span" color="fg.muted"> · {item.detail}</Text>}
           </Checkbox.Label>
         </Checkbox.Root>
         <Menu.Root
@@ -95,44 +99,77 @@ export function Shopping({ items, run }: { items: ShoppingItem[]; run: Run }) {
     </Box>
   );
 
-  const pending = items.filter((i) => !i.bought);
-  const bought = items.filter((i) => i.bought);
+  const general = items.filter((i) => !i.recipe_id);
+  const forRecipes = items.filter((i) => i.recipe_id);
+  const shown = view === "general" ? general : forRecipes;
+  const pending = general.filter((i) => !i.bought);
+  const bought = shown.filter((i) => i.bought);
+  const views = [
+    ["general", "Lista", pending.length],
+    ["recipes", "Para recetas", forRecipes.filter((i) => !i.bought).length],
+  ] as const;
 
   return (
     <Stack gap="4">
       <Heading size="lg">Súper</Heading>
+      <HStack>
+        {views.map(([value, label, count]) => (
+          <Button key={value} flex="1" size="sm" variant={view === value ? "solid" : "outline"} aria-pressed={view === value} onClick={() => setView(value)}>
+            {label} ({count})
+          </Button>
+        ))}
+      </HStack>
       <Separator />
-      <Stack gap="0">
-        {categories.map((c) => {
-          const group = pending.filter((i) => i.category === c.value);
-          return (
-            group.length > 0 && (
-              <Stack key={c.value} gap="0" pb="3">
-                <Heading size="sm">{title(c)}</Heading>
-                {group.map(row)}
-              </Stack>
-            )
-          );
-        })}
-        {pending.length === 0 && <Text color="fg.muted">La lista está vacía.</Text>}
-      </Stack>
-      <BottomSheet title="Nueva cosa" trigger="+ Nueva cosa" open={adding} onOpenChange={setAdding}>
-        <form onSubmit={add}>
-          <Stack gap="3">
-            <Input placeholder="Qué falta" aria-label="Item" required value={name} onChange={(e) => setName(e.target.value)} />
-            <Select label="Categoría" value={category} options={options} onChange={setCategory} />
-            <Input
-              type="number"
-              min="1"
-              aria-label="Cantidad"
-              value={quantity}
-              onChange={(e) => setQuantity(e.target.value)}
-            />
-            {saveFailed && <Text color="fg.error">No se pudo guardar. Probá de nuevo.</Text>}
-            <Button type="submit">Sumar</Button>
-          </Stack>
-        </form>
-      </BottomSheet>
+      {view === "general" ? (
+        <>
+        <Stack gap="0">
+          {categories.map((c) => {
+            const group = pending.filter((i) => i.category === c.value);
+            return (
+              group.length > 0 && (
+                <Stack key={c.value} gap="0" pb="3">
+                  <Heading size="sm">{title(c)}</Heading>
+                  {group.map(row)}
+                </Stack>
+              )
+            );
+          })}
+          {pending.length === 0 && <Text color="fg.muted">La lista está vacía.</Text>}
+        </Stack>
+        <BottomSheet title="Nueva cosa" trigger="+ Nueva cosa" open={adding} onOpenChange={setAdding}>
+          <form onSubmit={add}>
+            <Stack gap="3">
+              <Input placeholder="Qué falta" aria-label="Item" required value={name} onChange={(e) => setName(e.target.value)} />
+              <Select label="Categoría" value={category} options={options} onChange={setCategory} />
+              <Input
+                type="number"
+                min="1"
+                aria-label="Cantidad"
+                value={quantity}
+                onChange={(e) => setQuantity(e.target.value)}
+              />
+              {saveFailed && <Text color="fg.error">No se pudo guardar. Probá de nuevo.</Text>}
+              <Button type="submit">Sumar</Button>
+            </Stack>
+          </form>
+        </BottomSheet>
+        </>
+      ) : (
+        <Stack gap="0">
+          {recipes.map((recipe) => {
+            const group = forRecipes.filter((i) => i.recipe_id === recipe.id && !i.bought);
+            return (
+              group.length > 0 && (
+                <Stack key={recipe.id} gap="0" pb="3">
+                  <Heading size="sm">🍳 {recipe.name}</Heading>
+                  {group.map(row)}
+                </Stack>
+              )
+            );
+          })}
+          {forRecipes.every((i) => i.bought) && <Text color="fg.muted">Nada para recetas. Sumalo desde Recetas.</Text>}
+        </Stack>
+      )}
       {bought.length > 0 && (
         <Stack gap="0">
           <Button variant="ghost" alignSelf="flex-start" aria-expanded={showBought} onClick={toggleBought}>

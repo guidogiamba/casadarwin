@@ -7,7 +7,8 @@ export type Activity = { id: string; who: string; text: string; at: string };
 export function recentActivity(data: HouseData, limit = 8): Activity[] {
   const name = (id: string | null) => data.members.find((m) => m.user_id === id)?.display_name ?? "Alguien";
   return [
-    ...data.shopping.map((i) => ({ id: i.id, who: name(i.added_by), text: `sumó ${i.name} al súper`, at: i.created_at })),
+    ...data.shopping.filter((i) => !i.recipe_id).map((i) => ({ id: i.id, who: name(i.added_by), text: `sumó ${i.name} al súper`, at: i.created_at })),
+    ...data.recipes.map((r) => ({ id: r.id, who: name(r.added_by), text: `guardó la receta ${r.name}`, at: r.created_at })),
     ...data.wishlist.map((i) => ({ id: i.id, who: name(i.added_by), text: `agregó ${i.name} a la wishlist`, at: i.created_at })),
     ...data.waterings.flatMap((w) => {
       const plant = data.plants.find((p) => p.id === w.plant_id);

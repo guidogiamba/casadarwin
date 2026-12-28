@@ -4,6 +4,7 @@ import { recentActivity, relativeDay } from "./activity";
 describe("activity", () => {
   it("mezcla las secciones y ordena por fecha", () => {
     const result = recentActivity({
+      recipes: [],
       members: [{ user_id: "a", display_name: "Ana" }],
       shopping: [{ id: "s", name: "Leche", quantity: 1, category: "none", bought: false, added_by: "a", created_at: "2026-12-27T10:00:00Z" }],
       wishlist: [{ id: "w", name: "Sillón", estimated_price: null, link: null, image_url: null, bought: false, added_by: null, created_at: "2026-12-26T10:00:00Z" }],
