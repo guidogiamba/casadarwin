@@ -1,6 +1,7 @@
-import { Box, Button, Center, Checkbox, Heading, HStack, IconButton, Image, Input, Link, SimpleGrid, Stack, Text } from "@chakra-ui/react";
+import { Box, Button, Center, Checkbox, Heading, HStack, IconButton, Image, Input, Link, Separator, SimpleGrid, Stack, Text } from "@chakra-ui/react";
 import { type FormEvent, useState } from "react";
 import { LuGift, LuTrash2 } from "react-icons/lu";
+import { BottomSheet } from "../components/BottomSheet";
 import { supabase } from "../lib/supabase";
 import type { WishlistItem } from "../lib/types";
 import type { Invoke, Run } from "../lib/useHouseData";
@@ -11,6 +12,8 @@ export function Wishlist({ items, run, invoke }: { items: WishlistItem[]; run: R
   const [link, setLink] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
   const table = () => supabase!.from("wishlist_items");
 
   async function findPhoto(itemId: string) {
@@ -27,7 +30,10 @@ export function Wishlist({ items, run, invoke }: { items: WishlistItem[]; run: R
       .select("id")
       .single();
     // run() refresca la lista y muestra el error si el insert falló.
-    if (!(await run(Promise.resolve(insert)))) return;
+    const saved = await run(Promise.resolve(insert));
+    setSaveFailed(!saved);
+    if (!saved) return;
+    setAdding(false);
     setName("");
     setPrice("");
     setLink("");
@@ -103,34 +109,38 @@ export function Wishlist({ items, run, invoke }: { items: WishlistItem[]; run: R
   return (
     <Stack gap="4">
       <Heading size="lg">Wishlist</Heading>
-      <form onSubmit={add}>
-        <Stack gap="2">
-          <Input placeholder="Qué queremos" aria-label="Nombre" value={name} onChange={(e) => setName(e.target.value)} />
-          <Input
-            type="number"
-            min="0"
-            step="0.01"
-            placeholder="Precio estimado (opcional)"
-            aria-label="Precio estimado"
-            value={price}
-            onChange={(e) => setPrice(e.target.value)}
-          />
-          <Input
-            type="url"
-            pattern="https?://.*"
-            placeholder="Link (opcional)"
-            aria-label="Link"
-            value={link}
-            onChange={(e) => setLink(e.target.value)}
-          />
-          <Button type="submit">Agregar</Button>
-        </Stack>
-      </form>
+      <Separator />
       {notice && <Text color="fg.muted">{notice}</Text>}
       {pending.length === 0 && <Text color="fg.muted">Todavía no hay nada anotado.</Text>}
       <SimpleGrid columns={2} gap="3">
         {pending.map(card)}
       </SimpleGrid>
+      <BottomSheet title="Nuevo deseo" trigger="+ Nuevo deseo" open={adding} onOpenChange={setAdding}>
+        <form onSubmit={add}>
+          <Stack gap="3">
+            <Input placeholder="Qué queremos" aria-label="Nombre" required value={name} onChange={(e) => setName(e.target.value)} />
+            <Input
+              type="number"
+              min="0"
+              step="0.01"
+              placeholder="Precio estimado (opcional)"
+              aria-label="Precio estimado"
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
+            />
+            <Input
+              type="url"
+              pattern="https?://.*"
+              placeholder="Link (opcional)"
+              aria-label="Link"
+              value={link}
+              onChange={(e) => setLink(e.target.value)}
+            />
+            {saveFailed && <Text color="fg.error">No se pudo guardar. Probá de nuevo.</Text>}
+            <Button type="submit">Agregar</Button>
+          </Stack>
+        </form>
+      </BottomSheet>
       {bought.length > 0 && (
         <Stack gap="2">
           <Heading size="sm">Comprados ({bought.length})</Heading>
