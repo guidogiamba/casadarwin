@@ -1,28 +1,32 @@
 # Bosquejos iniciales
 
-Mobile-first, con navegación inferior de tres secciones.
+Mobile-first, con navegación inferior de cuatro tabs: Hoy, Súper, Casa y Plantas.
 
-## Inicio
+## Hoy (inicio)
+
+Muestra solo lo que hay para hacer en el día.
 
 ```
 +------------------------------+
 | casadarwin            (2) !  |
 +------------------------------+
-| Hoy hay que regar            |
-| [ Potus      ]  [ Regué ]    |
-| [ Albahaca   ]  [ Regué ]    |
+| Para hoy                     |
 |                              |
-| Compras: 5 pendientes    >   |
+| Regar                        |
+|  Potus   (2d tarde) [ Regué ]|
+|  Albahaca           [ Regué ]|
+|                              |
+| Súper: 5 pendientes      >   |
 +------------------------------+
-|  Inicio | Compras | Plantas  |
+| Hoy | Súper | Casa | Plantas |
 +------------------------------+
 ```
 
-## Lista de compras
+## Súper
 
 ```
 +------------------------------+
-| Compras                      |
+| Súper                        |
 +------------------------------+
 | [ Agregar item...    ] [ + ] |
 |                              |
@@ -33,7 +37,27 @@ Mobile-first, con navegación inferior de tres secciones.
 | Comprados (2)            v   |
 | [x] Pan                      |
 +------------------------------+
-|  Inicio | Compras | Plantas  |
+| Hoy | Súper | Casa | Plantas |
++------------------------------+
+```
+
+## Casa
+
+Cosas más caras o que nos gustaría comprar. Lista separada del súper.
+
+```
++------------------------------+
+| Para la casa          [ + ]  |
++------------------------------+
+| Sillón                       |
+| $ estimado · link    [ ya! ] |
+|------------------------------|
+| Aspiradora                   |
+| $ estimado · link    [ ya! ] |
+|------------------------------|
+| Comprados (1)            v   |
++------------------------------+
+| Hoy | Súper | Casa | Plantas |
 +------------------------------+
 ```
 
@@ -52,7 +76,7 @@ Mobile-first, con navegación inferior de tres secciones.
 | Cactus            en 12 d    |
 | Cada 20 días     [ Regué ]   |
 +------------------------------+
-|  Inicio | Compras | Plantas  |
+| Hoy | Súper | Casa | Plantas |
 +------------------------------+
 ```
 
@@ -89,6 +113,7 @@ Mobile-first, con navegación inferior de tres secciones.
 | Entidad | Campos principales |
 |---|---|
 | `shopping_items` | nombre, cantidad, comprado, agregado por |
+| `wishlist_items` | nombre, precio estimado, link, comprado, agregado por |
 | `plants` | nombre, ubicación, frecuencia en días |
 | `waterings` | planta, fecha, regada por |
 

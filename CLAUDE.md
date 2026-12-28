@@ -1,6 +1,6 @@
 # casadarwin
 
-Webapp casera (compras y riego de plantas) para dos usuarios. Ver `docs/bosquejos.md`.
+Webapp casera (súper, compras para la casa y riego de plantas) para dos usuarios. Ver `docs/bosquejos.md`.
 
 - UI con Chakra UI (React).
 - Textos de la app en español rioplatense; nombres en el código en inglés.

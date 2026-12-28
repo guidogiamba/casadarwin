@@ -4,7 +4,9 @@ Webapp para organizar cosas de la casa, compartida entre dos personas.
 
 ## Alcance inicial
 
-- Lista de compras editable por ambos
+- Inicio con lo que hay para hacer hoy
+- Lista del súper editable por ambos
+- Lista aparte de compras para la casa (más caras o deseadas)
 - Registro de riego de plantas
 - Notificaciones de riego dentro de la app
 
