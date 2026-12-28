@@ -231,7 +231,7 @@ export function Shopping({ items, staples, recipes, members, write }: Props) {
   return (
     <Stack gap="4">
       <HStack justify="space-between" minH="8">
-        <Heading size="lg">Súper</Heading>
+        <Heading size="3xl">Súper</Heading>
         {view !== "staples" && (
           <Switch.Root checked={showBought} onCheckedChange={toggleBought}>
             <Switch.HiddenInput />

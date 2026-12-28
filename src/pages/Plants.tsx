@@ -125,7 +125,7 @@ export function Plants({ statuses, waterings, members, today, write, invoke, onW
 
   return (
     <Stack gap="4">
-      <Heading size="lg">Plantas</Heading>
+      <Heading size="3xl">Plantas</Heading>
       <Separator />
       {statuses.length > 0 && (
         <>

@@ -134,7 +134,7 @@ export function Wishlist({ items, write, invoke }: { items: WishlistItem[]; writ
 
   return (
     <Stack gap="4">
-      <Heading size="lg">Wishlist</Heading>
+      <Heading size="3xl">Wishlist</Heading>
       <Separator />
       {notice && <Text color="fg.muted">{notice}</Text>}
       {pending.length === 0 && <Text color="fg.muted">Todavía no hay nada anotado.</Text>}

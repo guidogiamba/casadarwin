@@ -72,7 +72,7 @@ export function Recipes({ recipes, shopping, write }: Props) {
         <Button variant="ghost" alignSelf="flex-start" onClick={() => open(null)}>
           ‹ Recetas
         </Button>
-        <Heading size="lg">{selected.name}</Heading>
+        <Heading size="3xl">{selected.name}</Heading>
         {selected.link && (
           <Link href={selected.link} target="_blank" rel="noreferrer" color="sofa.700">
             Abrir link ↗
@@ -155,7 +155,7 @@ export function Recipes({ recipes, shopping, write }: Props) {
 
   return (
     <Stack gap="4">
-      <Heading size="lg">Recetas</Heading>
+      <Heading size="3xl">Recetas</Heading>
       <Separator />
       <Stack gap="0">
         {recipes.map((recipe) => {

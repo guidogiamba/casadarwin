@@ -41,7 +41,7 @@ export function Today({ data, statuses, onGo }: Props) {
 
   return (
     <Stack gap="4">
-      <Heading size="lg">Cómo está la casa</Heading>
+      <Heading size="3xl">Cómo está la casa</Heading>
       <Stack gap="3">
         <Card icon={<LuSprout />} title="Plantas" onClick={() => onGo("plants")}>
           <Text>
