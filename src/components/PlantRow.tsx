@@ -11,7 +11,8 @@ type Props = {
 
 export function PlantRow({ status, today, responsible, onWater, onOpen }: Props) {
   const { plant, daysLeft, lastWatered } = status;
-  const palette = daysLeft < 0 ? "rug" : daysLeft === 0 ? "wood" : "sofa";
+  // Lo pendiente va en el rosa del almohadón: avisa sin parecer un error.
+  const tone = daysLeft <= 0 ? { bg: daysLeft < 0 ? "pink.300" : "pink.200", color: "pink.900" } : {};
   const wateredToday = lastWatered === today;
 
   return (
@@ -25,7 +26,7 @@ export function PlantRow({ status, today, responsible, onWater, onOpen }: Props)
       >
         <HStack>
           <Text fontWeight="medium">{plant.name}</Text>
-          <Badge colorPalette={palette}>{statusLabel(daysLeft)}</Badge>
+          <Badge {...tone}>{statusLabel(daysLeft)}</Badge>
         </HStack>
         <Text textStyle="sm" color="fg.muted">
           Cada {plant.frequency_days} días{responsible ? ` · ${responsible}` : ""}
