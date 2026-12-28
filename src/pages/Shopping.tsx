@@ -248,10 +248,10 @@ export function Shopping({ items, staples, recipes, members, write }: Props) {
             {label}
             <Circle
               as="span"
-              size="6"
+              size="5"
               bg={view === value ? "bg" : "sofa.100"}
               color="sofa.800"
-              textStyle="xs"
+              fontSize="2xs"
               fontVariantNumeric="tabular-nums"
             >
               {count}
