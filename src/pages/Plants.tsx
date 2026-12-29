@@ -180,7 +180,11 @@ export function Plants({ statuses, waterings, members, today, write, invoke, onW
             today={today}
             members={members}
             onWater={() => onWater(status.plant.id)}
-            onOpen={() => setSelectedId(status.plant.id)}
+            onOpen={() => {
+              setSelectedId(status.plant.id);
+              // La ficha arranca arriba, con el botón para volver a la vista.
+              window.scrollTo(0, 0);
+            }}
           />
         ))}
       </Stack>
