@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Plant, Watering } from "./types";
-import { addDays, plantStatuses, statusLabel, weekSchedule, toDateString, waterEmoji } from "./watering";
+import { addDays, plantStatuses, statusLabel, weekSchedule, toDateString, waterEmoji, sinceLabel } from "./watering";
 
 const plant = (id: string, frequency_days: number): Plant => ({
   id,
@@ -47,6 +47,13 @@ describe("watering", () => {
       "2026-12-29",
     );
     expect([status.nextDate, status.daysLeft]).toEqual(["2027-01-03", 5]);
+  });
+
+  it("dice cuándo y quién regó por última vez", () => {
+    const by = (date: string, watered_by: string) => ({ ...watering("potus", date), watered_by });
+    const [status] = plantStatuses([plant("potus", 5)], [by("2026-12-20", "a"), by("2026-12-27", "b")], "2026-12-29");
+    expect([status.lastWatered, status.lastWateredBy]).toEqual(["2026-12-27", "b"]);
+    expect(["2026-12-29", "2026-12-28", "2026-12-27"].map((d) => sinceLabel(d, "2026-12-29"))).toEqual(["hoy", "ayer", "hace 2 días"]);
   });
 
   it("arma la etiqueta", () => {

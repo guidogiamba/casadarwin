@@ -4,7 +4,7 @@ import { LuCamera, LuChevronDown, LuChevronLeft, LuPencil, LuSprout } from "reac
 import { iconFor } from "../lib/plantIcons";
 import type { Member, Plant, Watering } from "../lib/types";
 import type { Write } from "../lib/useHouseData";
-import { formatDate, type PlantStatus } from "../lib/watering";
+import { formatDate, sinceLabel, type PlantStatus } from "../lib/watering";
 import { BottomSheet } from "./BottomSheet";
 import { PhotoPicker } from "./PhotoPicker";
 import { PlaceBadgeLabel, placeOptions } from "./place";
@@ -49,7 +49,7 @@ const Label = ({ children }: { children: string }) => (
 );
 
 export function PlantDetail({ status, waterings, members, today, write, onBack, onWater, searching, notice, onFindTips }: Props) {
-  const { plant, daysLeft, lastWatered } = status;
+  const { plant, daysLeft, lastWatered, lastWateredBy } = status;
   const [editing, setEditing] = useState<Editing | null>(null);
   const [value, setValue] = useState("");
   const [notes, setNotes] = useState<string | null>(null);
@@ -157,6 +157,17 @@ export function PlantDetail({ status, waterings, members, today, write, onBack, 
           </Box>
         </SimpleGrid>
 
+        <Box bg="sofa.100" borderRadius="2xl" p="3">
+          <Text textStyle="xs" color="fg.muted">
+            Último riego
+          </Text>
+          <Text fontSize="lg" fontWeight="bold">
+            {lastWatered
+              ? `${sinceLabel(lastWatered, today).replace(/^./, (c) => c.toUpperCase())} (${formatDate(lastWatered)})${name(lastWateredBy) ? ` · ${name(lastWateredBy)}` : ""}`
+              : "Sin riegos anotados"}
+          </Text>
+        </Box>
+
         <Box bg={plant.alert ? "rug.100" : "bg.panel"} borderWidth="1px" borderColor={plant.alert ? "rug.400" : "border"} borderRadius="2xl" p="3.5">
           <Switch.Root colorPalette="rug" w="full" justifyContent="space-between" checked={plant.alert} onCheckedChange={(e) => save({ alert: e.checked })}>
             <Switch.HiddenInput />
@@ -242,7 +253,7 @@ export function PlantDetail({ status, waterings, members, today, write, onBack, 
       <Box position="fixed" zIndex="docked" insetX="0" bottom="calc(4.25rem + env(safe-area-inset-bottom))" bg="bg.panel" borderTopWidth="1px">
         <Box maxW="md" mx="auto" px="4" py="2.5">
           <Button w="full" h="12" borderRadius="full" disabled={wateredToday} onClick={onWater}>
-            {wateredToday ? "Regada hoy ✓" : "💧 Regar hoy"}
+            {wateredToday ? "Regada hoy ✓" : "💧 Regué hoy"}
           </Button>
         </Box>
       </Box>

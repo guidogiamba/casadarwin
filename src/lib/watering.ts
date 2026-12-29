@@ -3,6 +3,7 @@ import type { Plant, Watering } from "./types";
 export type PlantStatus = {
   plant: Plant;
   lastWatered: string | null;
+  lastWateredBy: string | null;
   nextDate: string;
   /** Negativo: atrasada. 0: hoy. Positivo: faltan días. */
   daysLeft: number;
@@ -29,13 +30,14 @@ export function addDays(value: string, days: number): string {
 export function plantStatuses(plants: Plant[], waterings: Watering[], today: string): PlantStatus[] {
   return plants
     .map((plant) => {
-      const lastWatered = waterings
+      const last = waterings
         .filter((w) => w.plant_id === plant.id)
-        .reduce<string | null>((max, w) => (!max || w.watered_on > max ? w.watered_on : max), null);
+        .reduce<Watering | null>((max, w) => (!max || w.watered_on > max.watered_on ? w : max), null);
+      const lastWatered = last?.watered_on ?? null;
       // Una planta sin riegos registrados toca hoy.
       const nextDate = lastWatered ? addDays(lastWatered, plant.frequency_days) : today;
       const daysLeft = Math.round((toUtc(nextDate) - toUtc(today)) / DAY);
-      return { plant, lastWatered, nextDate, daysLeft };
+      return { plant, lastWatered, lastWateredBy: last?.watered_by ?? null, nextDate, daysLeft };
     })
     .sort((a, b) => a.daysLeft - b.daysLeft || a.plant.name.localeCompare(b.plant.name));
 }
@@ -49,6 +51,14 @@ export function statusLabel(daysLeft: number): string {
 export function formatDate(value: string): string {
   const [, month, day] = value.split("-");
   return `${day}/${month}`;
+}
+
+/** Cuándo fue el último riego, en palabras. */
+export function sinceLabel(date: string, today: string): string {
+  const days = Math.round((toUtc(today) - toUtc(date)) / DAY);
+  if (days <= 0) return "hoy";
+  if (days === 1) return "ayer";
+  return `hace ${days} días`;
 }
 
 export type DaySchedule = { date: string; plants: Plant[] };
