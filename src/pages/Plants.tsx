@@ -1,16 +1,15 @@
 import { Button, Heading, HStack, Image, Input, Separator, Stack, Text } from "@chakra-ui/react";
 import { type FormEvent, useState } from "react";
-import { LuChevronLeft } from "react-icons/lu";
 import { BottomSheet } from "../components/BottomSheet";
-import { EditPlant, placeOptions } from "../components/EditPlant";
 import { PhotoPicker } from "../components/PhotoPicker";
-import { PlantCare } from "../components/PlantCare";
+import { PlantDetail } from "../components/PlantDetail";
+import { placeOptions } from "../components/place";
 import { PlantRow } from "../components/PlantRow";
 import { Select } from "../components/Select";
 import { WeekCalendar } from "../components/WeekCalendar";
 import type { Member, Watering } from "../lib/types";
 import type { Invoke, Write } from "../lib/useHouseData";
-import { formatDate, weekSchedule, type PlantStatus } from "../lib/watering";
+import { weekSchedule, type PlantStatus } from "../lib/watering";
 
 const filters = [
   { value: "all", label: "Todas" },
@@ -79,61 +78,23 @@ export function Plants({ statuses, waterings, members, today, write, invoke, onW
   }
 
   if (selected) {
-    const { plant, nextDate } = selected;
-    const history = waterings.filter((w) => w.plant_id === plant.id);
-    const who = (id: string | null) => memberName(id) ?? "—";
-
     return (
-      <Stack gap="4">
-        <Button size="md" h="11" pl="3" pr="5" gap="1.5" borderRadius="full" bg="sofa.100" color="sofa.900" _hover={{ bg: "sofa.200" }} alignSelf="flex-start" onClick={() => {
-            setSelectedId(null);
-            setNotice(null);
-          }}>
-          <LuChevronLeft />
-          Plantas
-        </Button>
-        <PlantRow
-          status={selected}
-          today={today}
-          members={members}
-          onWater={() => onWater(plant.id)}
-        />
-        <EditPlant key={`edit-${plant.id}`} plant={plant} memberOptions={memberOptions} write={write} />
-        <PlantCare key={plant.id} plant={plant} write={write} />
-        <Text>Próximo riego: {formatDate(nextDate)}</Text>
-        <Heading size="sm">Consejos</Heading>
-        {plant.care_tips && <Text whiteSpace="pre-line">{plant.care_tips}</Text>}
-        {notice && <Text color="fg.muted">{notice}</Text>}
-        <Button variant="subtle" loading={searching === plant.id} onClick={() => void findTips(plant.id)}>
-          {plant.care_tips ? "Actualizar consejos" : "Buscar consejos"}
-        </Button>
-        <Heading size="sm">Historial</Heading>
-        <Stack gap="1">
-          {history.length === 0 && <Text color="fg.muted">Sin riegos registrados.</Text>}
-          {history.map((w) => (
-            <HStack key={w.id} justify="space-between">
-              <Text>
-                {formatDate(w.watered_on)} · {who(w.watered_by)}
-              </Text>
-              <Button size="xs" variant="ghost" onClick={() => void write({ table: "waterings", op: "delete", match: { id: w.id } })}>
-                Deshacer
-              </Button>
-            </HStack>
-          ))}
-        </Stack>
-        <Button
-          colorPalette="rug"
-          variant="outline"
-          onClick={() => {
-            if (window.confirm(`¿Borrar ${plant.name} y su historial?`)) {
-              void write({ table: "plants", op: "delete", match: { id: plant.id } });
-              setSelectedId(null);
-            }
-          }}
-        >
-          Borrar planta
-        </Button>
-      </Stack>
+      <PlantDetail
+        key={selected.plant.id}
+        status={selected}
+        waterings={waterings}
+        members={members}
+        today={today}
+        write={write}
+        onWater={() => onWater(selected.plant.id)}
+        onBack={() => {
+          setSelectedId(null);
+          setNotice(null);
+        }}
+        searching={searching === selected.plant.id}
+        notice={notice}
+        onFindTips={() => void findTips(selected.plant.id)}
+      />
     );
   }
 

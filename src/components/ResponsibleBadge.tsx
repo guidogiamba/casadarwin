@@ -2,7 +2,7 @@ import { Badge } from "@chakra-ui/react";
 import { LuUser } from "react-icons/lu";
 import type { Member } from "../lib/types";
 
-const colors: Record<string, { bg: string; color: string }> = {
+export const responsibleColors: Record<string, { bg: string; color: string }> = {
   Guido: { bg: "#F9E6E0", color: "#7A4436" },
   Luciana: { bg: "#DDF1FA", color: "#215A75" },
 };
@@ -18,7 +18,7 @@ export function ResponsibleBadge({ members, id }: { members: Member[]; id: strin
     );
   }
   return (
-    <Badge size="md" {...(colors[name] ?? { bg: "sofa.200", color: "sofa.900" })} borderRadius="full" px="2.5">
+    <Badge size="md" {...(responsibleColors[name] ?? { bg: "sofa.200", color: "sofa.900" })} borderRadius="full" px="2.5">
       <LuUser />
       {name}
     </Badge>
