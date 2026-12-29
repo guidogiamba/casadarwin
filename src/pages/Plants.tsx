@@ -1,5 +1,6 @@
 import { Button, Heading, HStack, Image, Input, Separator, Stack, Text } from "@chakra-ui/react";
 import { type FormEvent, useState } from "react";
+import { LuChevronLeft } from "react-icons/lu";
 import { BottomSheet } from "../components/BottomSheet";
 import { EditPlant, placeOptions } from "../components/EditPlant";
 import { PhotoPicker } from "../components/PhotoPicker";
@@ -84,11 +85,12 @@ export function Plants({ statuses, waterings, members, today, write, invoke, onW
 
     return (
       <Stack gap="4">
-        <Button variant="ghost" alignSelf="flex-start" onClick={() => {
+        <Button size="md" h="11" pl="3" pr="5" gap="1.5" borderRadius="full" bg="sofa.100" color="sofa.900" _hover={{ bg: "sofa.200" }} alignSelf="flex-start" onClick={() => {
             setSelectedId(null);
             setNotice(null);
           }}>
-          ‹ Plantas
+          <LuChevronLeft />
+          Plantas
         </Button>
         <PlantRow
           status={selected}
